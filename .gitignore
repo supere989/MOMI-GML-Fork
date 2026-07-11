@@ -1,0 +1,28 @@
+# Credentials and local environment
+API-Tokens.txt
+.env
+.env.*
+
+# Isolated game/runtime data
+sandbox/
+
+# Compiled and packaged output
+dist/
+release/
+packages/*
+!packages/SHA256SUMS.txt
+**/bin/
+**/obj/
+
+# Downloaded upstream archive (provenance and checksum are documented)
+momi-v0.12.6-source.zip
+
+# IDE and user-specific files
+.vs/
+upstream/.idea/
+*.user
+*.suo
+
+# OS metadata
+Thumbs.db
+.DS_Store

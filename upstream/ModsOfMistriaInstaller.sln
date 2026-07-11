@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModsOfMistriaInstallerLib", "ModsOfMistriaInstallerLib\ModsOfMistriaInstallerLib.csproj", "{0D2D2F9F-DF6B-44BD-AF8D-316C0A63B3CE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModsOfMistriaCommandLine", "ModsOfMistriaCommandLine\ModsOfMistriaCommandLine.csproj", "{C4A8178F-8256-4454-9DEB-E8B4FB6223CB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModsOfMistriaGUI", "ModsOfMistriaGUI\ModsOfMistriaGUI.csproj", "{D4117EE4-9F46-4560-8CE9-2229C30423BA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModsOfMistriaInstallerLibTests", "ModsOfMistriaInstallerLibTests\ModsOfMistriaInstallerLibTests.csproj", "{626A8C4B-04C8-4E4F-9FA8-A6975E55948D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModsOfMistriaGUITests", "ModsOfMistriaGUITests\ModsOfMistriaGUITests.csproj", "{7A2E8718-3E95-4086-889B-FB118AF58BEB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0D2D2F9F-DF6B-44BD-AF8D-316C0A63B3CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0D2D2F9F-DF6B-44BD-AF8D-316C0A63B3CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0D2D2F9F-DF6B-44BD-AF8D-316C0A63B3CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0D2D2F9F-DF6B-44BD-AF8D-316C0A63B3CE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C4A8178F-8256-4454-9DEB-E8B4FB6223CB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C4A8178F-8256-4454-9DEB-E8B4FB6223CB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C4A8178F-8256-4454-9DEB-E8B4FB6223CB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C4A8178F-8256-4454-9DEB-E8B4FB6223CB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4117EE4-9F46-4560-8CE9-2229C30423BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4117EE4-9F46-4560-8CE9-2229C30423BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4117EE4-9F46-4560-8CE9-2229C30423BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4117EE4-9F46-4560-8CE9-2229C30423BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{626A8C4B-04C8-4E4F-9FA8-A6975E55948D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{626A8C4B-04C8-4E4F-9FA8-A6975E55948D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{626A8C4B-04C8-4E4F-9FA8-A6975E55948D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{626A8C4B-04C8-4E4F-9FA8-A6975E55948D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A2E8718-3E95-4086-889B-FB118AF58BEB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A2E8718-3E95-4086-889B-FB118AF58BEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A2E8718-3E95-4086-889B-FB118AF58BEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A2E8718-3E95-4086-889B-FB118AF58BEB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
