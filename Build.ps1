@@ -60,13 +60,16 @@ if ($Package) {
     if ($LASTEXITCODE -ne 0) {
         throw "Unable to read the release version from $GuiProject"
     }
-    $Archive = Join-Path $ReleaseDirectory "MOMI-GML-Fork-$Version-$Runtime.zip"
     New-Item $ReleaseDirectory -ItemType Directory -Force | Out-Null
-    if (Test-Path $Archive) {
-        Remove-Item $Archive -Force
+    if ($Runtime -eq "win-x64") {
+        $Source = Join-Path $Output "gui/MOMI-GML-Fork.exe"
+        $Asset = Join-Path $ReleaseDirectory "MOMI-GML-Fork-$Version-$Runtime.exe"
+    } else {
+        $Source = Join-Path $Output "gui/MOMI-GML-Fork-linux"
+        $Asset = Join-Path $ReleaseDirectory "MOMI-GML-Fork-$Version-$Runtime"
     }
-    Compress-Archive -Path (Join-Path $Output "*") -DestinationPath $Archive
-    Write-Host "Created $Archive"
+    Copy-Item -LiteralPath $Source -Destination $Asset -Force
+    Write-Host "Created $Asset"
 }
 
 Write-Host "Build complete: $Output"

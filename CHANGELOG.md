@@ -1,11 +1,16 @@
 # Changelog
 
+## 1.0.1-gmlfork
+
+- Removed the bundled example mod; mods are maintained and released from their own repositories.
+- Simplified release assets to one directly runnable GUI executable per supported operating system.
+- Kept CLI output available for development and isolated validation without shipping it in public releases.
+
 ## 1.0.0-gmlfork
 
 - Updated the embedded official MOMI base from v0.12.6 to v0.13.0.
 - Adopted upstream's retained-atlas performance improvements for large mod lists.
 - Stabilized declarative GML patches, schema-2 deployment declarations, and legacy migration as the 1.0 release line.
-- Bundled the script-free Taste to Learn 1.1.0 package.
 - Published framework-dependent Windows and Linux builds that require the .NET 8 Desktop Runtime.
 
 ## 0.91.0-gmlfork
@@ -36,4 +41,3 @@
 - Corrected UTF-8 ZIP text writes so multibyte content and shorter replacements are safe.
 - Removed an unused vulnerable Magick.NET dependency and updated ImageSharp, SharpCompress,
   and Avalonia within compatible release lines; the NuGet audit is clean.
-- Added the fork-native Taste to Learn example mod and an isolated vanilla sandbox.

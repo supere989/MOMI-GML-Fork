@@ -87,9 +87,16 @@ dotnet publish "$CLI_PROJECT" -c "$CONFIGURATION" -r "$RUNTIME" \
 if ((PACKAGE == 1)); then
     mkdir -p "$ROOT/release"
     VERSION="$(dotnet msbuild "$GUI_PROJECT" -nologo -verbosity:quiet -getProperty:Version)"
-    ARCHIVE="$ROOT/release/MOMI-GML-Fork-$VERSION-$RUNTIME.tar.gz"
-    tar -C "$ROOT/dist" -czf "$ARCHIVE" "$RUNTIME"
-    echo "Created $ARCHIVE"
+    if [[ "$RUNTIME" == "win-x64" ]]; then
+        SOURCE="$OUTPUT/gui/MOMI-GML-Fork.exe"
+        ASSET="$ROOT/release/MOMI-GML-Fork-$VERSION-$RUNTIME.exe"
+    else
+        SOURCE="$OUTPUT/gui/MOMI-GML-Fork-linux"
+        ASSET="$ROOT/release/MOMI-GML-Fork-$VERSION-$RUNTIME"
+    fi
+    cp "$SOURCE" "$ASSET"
+    chmod +x "$ASSET"
+    echo "Created $ASSET"
 fi
 
 echo "Build complete: $OUTPUT"

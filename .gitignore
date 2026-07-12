@@ -9,8 +9,6 @@ sandbox/
 # Compiled and packaged output
 dist/
 release/
-packages/*
-!packages/SHA256SUMS.txt
 **/bin/
 **/obj/
 
