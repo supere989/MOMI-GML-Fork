@@ -65,6 +65,18 @@
                             Command="{Binding SelectModsLocationCommand}"
                             ToolTip.Tip="Choose a different mods folder" />
                 </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0 4 0 0">
+                    <TextBlock Margin="0 0 5 0" VerticalAlignment="Center"
+                               Text="Game config folder:" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                               Text="{Binding ConfigLocation}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding ConfigLocation}" />
+                    <Button x:Name="SelectConfigLocationButton" Grid.Column="2" Margin="8 0 0 0"
+                            Content="Browse…"
+                            Command="{Binding SelectConfigLocationCommand}"
+                            ToolTip.Tip="Choose the config folder used by the game or compatibility bottle" />
+                </Grid>
                 <TextBlock Text="{Binding ModsWillBeInstalledText}" />
 
                 <!-- Profile selector -->

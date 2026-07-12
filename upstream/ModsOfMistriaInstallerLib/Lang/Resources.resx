@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="CLIRunningBuild" xml:space="preserve">
-    <value>Running MOMI GML Fork build {0}</value>
+    <value>Running MOMI - GML Edition build {0}</value>
   </data>
   <data name="CLICompleted" xml:space="preserve">
     <value>Completed.</value>
@@ -313,10 +313,10 @@
     <value>Item {0} does not state if it overwrites another mod.</value>
   </data>
   <data name="GUIApplicationTitle" xml:space="preserve">
-    <value>MOMI GML Fork (Experimental)</value>
+    <value>MOMI - GML Edition (Experimental)</value>
   </data>
   <data name="GUIGreetingText" xml:space="preserve">
-    <value>Welcome to the experimental MOMI GML Fork!</value>
+    <value>Welcome to MOMI - GML Edition!</value>
   </data>
   <data name="GUIInstallButtonText" xml:space="preserve">
     <value>Install</value>

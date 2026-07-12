@@ -26,6 +26,7 @@ public class Tests
         var importButton = window.FindControl<Button>("ImportModsNavigationButton");
 
         Assert.That(window.Title, Is.EqualTo(ApplicationInfo.WindowTitle));
+        Assert.That(ApplicationInfo.ProductName, Is.EqualTo("MOMI - GML Edition"));
         Assert.That(footer?.Text, Is.EqualTo(ApplicationInfo.VersionLabel));
         Assert.That(manageButton?.Command, Is.SameAs(mainViewModel.ShowModlistCommand));
         Assert.That(importButton?.Command, Is.SameAs(mainViewModel.ShowImportModsCommand));
@@ -38,9 +39,11 @@ public class Tests
         var view = new ModlistPageView { DataContext = viewModel };
 
         var button = view.FindControl<Button>("SelectModsLocationButton");
+        var configButton = view.FindControl<Button>("SelectConfigLocationButton");
 
         Assert.That(button, Is.Not.Null);
         Assert.That(button!.Command, Is.SameAs(viewModel.SelectModsLocationCommand));
+        Assert.That(configButton?.Command, Is.SameAs(viewModel.SelectConfigLocationCommand));
     }
 
     [AvaloniaTest]

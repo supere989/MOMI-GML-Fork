@@ -1,0 +1,75 @@
+name: macOS compatibility report
+description: Report a problem with the best-effort CrossOver or Whisky integration.
+title: "[macOS] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        macOS support is community-tested and targets the Windows game inside CrossOver or Whisky. Please include the requested environment details so the issue can be reproduced.
+  - type: input
+    id: version
+    attributes:
+      label: MOMI version
+      placeholder: 1.1.1-gml
+    validations:
+      required: true
+  - type: dropdown
+    id: architecture
+    attributes:
+      label: Mac architecture
+      options:
+        - Apple Silicon (arm64)
+        - Intel (x64)
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 15.5
+    validations:
+      required: true
+  - type: dropdown
+    id: compatibility
+    attributes:
+      label: Compatibility layer
+      options:
+        - CrossOver
+        - Whisky
+        - Wine (other)
+    validations:
+      required: true
+  - type: input
+    id: compatibility_version
+    attributes:
+      label: Compatibility-layer version and bottle name
+    validations:
+      required: true
+  - type: textarea
+    id: paths
+    attributes:
+      label: Configured paths
+      description: List the selected game, mods, and game-config paths. Remove your macOS username if desired.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and reproduction steps
+      description: Explain what happened, what you expected, and the smallest sequence that reproduces it.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: MOMI log or error text
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety checks
+      options:
+        - label: I verified that `assets.bak.zip` exists before retrying deployment.
+          required: true

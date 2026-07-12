@@ -33,6 +33,18 @@
             </Button>
         </WrapPanel>
 
+        <WrapPanel>
+            <TextBlock Text="Game config folder: " />
+            <TextBlock Text="{Binding Settings.ConfigLocation}" />
+            <Button x:Name="SelectConfigLocationButton" Command="{Binding SelectConfigLocationCommand}">
+                <Image Height="14">
+                    <Image.Source>
+                        <i:IconImage Value="fa-ellipsis" />
+                    </Image.Source>
+                </Image>
+            </Button>
+        </WrapPanel>
+
         <WrapPanel IsVisible="{Binding CanCreateModsFolder}">
             <TextBlock Text="{x:Static lang:Resources.GUICanCreateModsFolder}" />
             <Button Command="{Binding CreateModsFolderCommand}">

@@ -4,7 +4,7 @@ namespace Garethp.ModsOfMistriaGUI;
 
 public static class ApplicationInfo
 {
-    public const string ProductName = "MOMI GML Fork";
+    public const string ProductName = "MOMI - GML Edition";
 
     public static string Version { get; } = GetVersion();
 

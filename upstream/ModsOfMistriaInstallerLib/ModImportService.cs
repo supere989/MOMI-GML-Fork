@@ -146,7 +146,7 @@ public static class ModImportService
     private static bool PathsEqual(string first, string second) =>
         Path.GetFullPath(first).Equals(
             Path.GetFullPath(second),
-            OperatingSystem.IsWindows()
+            OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal);
 }

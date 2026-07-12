@@ -68,13 +68,32 @@ public partial class GettingStartedPageViewModel(Settings settings) : PageViewBa
     }
 
     [RelayCommand]
+    private async Task SelectConfigLocation()
+    {
+        var topLevel = App.TopLevel;
+        if (topLevel is null) return;
+
+        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Select Fields of Mistria Config Folder",
+            AllowMultiple = false
+        });
+
+        if (folders.Count != 1) return;
+        var path = folders[0].TryGetLocalPath();
+        if (path is null) return;
+
+        Settings.ConfigLocation = Path.GetFullPath(path);
+    }
+
+    [RelayCommand]
     private void CreateModsFolder()
     {
         if (Settings.ValidModsLocation()) return;
 
         string path;
         
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) || OperatingSystem.IsMacOS())
         {
             path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "mistria-mods");
         }

@@ -29,9 +29,16 @@ public partial class ModlistPageViewModel : PageViewBase
     public ModlistPageViewModel(Settings settings)
     {
         _settings = settings;
-        _settings.PropertyChanged += (_, _) => { Task.Run(UpdateModlist); };
+        _settings.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(Settings.ConfigLocation))
+                OnPropertyChanged(nameof(ConfigLocation));
+            Task.Run(UpdateModlist);
+        };
         Task.Run(UpdateModlist);
     }
+
+    public string ConfigLocation => _settings.ConfigLocation;
 
     // ── Profile management ────────────────────────────────────────────────────────
 
@@ -540,6 +547,25 @@ public partial class ModlistPageViewModel : PageViewBase
 
         Exception = "";
         _settings.ModsLocation = Path.GetFullPath(path);
+    }
+
+    [RelayCommand]
+    private async Task SelectConfigLocation()
+    {
+        var topLevel = App.TopLevel;
+        if (topLevel is null) return;
+
+        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Select Fields of Mistria Config Folder",
+            AllowMultiple = false
+        });
+
+        if (folders.Count != 1) return;
+        var path = folders[0].TryGetLocalPath();
+        if (path is null) return;
+
+        _settings.ConfigLocation = Path.GetFullPath(path);
     }
 
     [RelayCommand]

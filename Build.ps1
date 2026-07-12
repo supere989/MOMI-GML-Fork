@@ -30,7 +30,7 @@ function Invoke-Dotnet {
 }
 
 if (-not $SkipTests) {
-    Write-Host "Running MOMI GML Fork tests on $([System.Runtime.InteropServices.RuntimeInformation]::OSDescription)..."
+    Write-Host "Running MOMI - GML Edition tests on $([System.Runtime.InteropServices.RuntimeInformation]::OSDescription)..."
     Invoke-Dotnet -Arguments @("restore", $Solution, "--configfile", $NugetConfig)
     Invoke-Dotnet -Arguments @("test", $Solution, "-c", $Configuration, "--no-restore")
 }
@@ -62,11 +62,11 @@ if ($Package) {
     }
     New-Item $ReleaseDirectory -ItemType Directory -Force | Out-Null
     if ($Runtime -eq "win-x64") {
-        $Source = Join-Path $Output "gui/MOMI-GML-Fork.exe"
-        $Asset = Join-Path $ReleaseDirectory "MOMI-GML-Fork-$Version-$Runtime.exe"
+        $Source = Join-Path $Output "gui/MOMI-GML-Edition.exe"
+        $Asset = Join-Path $ReleaseDirectory "MOMI-GML-Edition-$Version-$Runtime.exe"
     } else {
-        $Source = Join-Path $Output "gui/MOMI-GML-Fork-linux"
-        $Asset = Join-Path $ReleaseDirectory "MOMI-GML-Fork-$Version-$Runtime"
+        $Source = Join-Path $Output "gui/MOMI-GML-Edition-linux"
+        $Asset = Join-Path $ReleaseDirectory "MOMI-GML-Edition-$Version-$Runtime"
     }
     Copy-Item -LiteralPath $Source -Destination $Asset -Force
     Write-Host "Created $Asset"

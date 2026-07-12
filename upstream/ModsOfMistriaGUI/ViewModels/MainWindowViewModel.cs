@@ -51,7 +51,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
             if (!_persistSettings || string.IsNullOrWhiteSpace(_settings.ModsLocation))
                 _settings.ModsLocation = MistriaLocator.GetModsLocation(_settings.MistriaLocation) ?? "";
+
+            if (!_persistSettings || string.IsNullOrWhiteSpace(_settings.ConfigLocation))
+                _settings.ConfigLocation = MistriaLocator.GetGameConfigDirectories().FirstOrDefault() ?? "";
         }
+
+        MistriaLocator.GameConfigLocationOverride = _settings.ConfigLocation;
 
         _pages = new Dictionary<Pages, PageViewBase>();
         var modlistPage = new ModlistPageViewModel(_settings);
@@ -73,6 +78,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         _settings.PropertyChanged += (_, _) =>
         {
+            MistriaLocator.GameConfigLocationOverride = _settings.ConfigLocation;
             OnPropertyChanged(nameof(CanNavigate));
             if (_persistSettings)
                 SettingsStore.TrySave(_settings);

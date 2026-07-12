@@ -9,7 +9,8 @@ PACKAGE=0
 
 usage() {
     cat <<'EOF'
-Usage: ./Build.sh [--runtime linux-x64|win-x64] [--configuration Debug|Release]
+Usage: ./Build.sh [--runtime linux-x64|win-x64|osx-arm64|osx-x64]
+                  [--configuration Debug|Release]
                   [--skip-tests] [--package]
 EOF
 }
@@ -45,7 +46,7 @@ while (($#)); do
 done
 
 case "$RUNTIME" in
-    linux-x64|win-x64) ;;
+    linux-x64|win-x64|osx-arm64|osx-x64) ;;
     *) echo "Unsupported runtime: $RUNTIME" >&2; exit 2 ;;
 esac
 
@@ -64,9 +65,15 @@ NUGET_CONFIG="$ROOT/NuGet.Config"
 GUI_PROJECT="$ROOT/upstream/ModsOfMistriaGUI/ModsOfMistriaGUI.csproj"
 CLI_PROJECT="$ROOT/upstream/ModsOfMistriaCommandLine/ModsOfMistriaCommandLine.csproj"
 OUTPUT="$ROOT/dist/$RUNTIME"
+VERSION="$(dotnet msbuild "$GUI_PROJECT" -nologo -verbosity:quiet -getProperty:Version)"
+SELF_CONTAINED=false
+if [[ "$RUNTIME" == osx-* ]]; then
+    # macOS users should not need to install a matching .NET runtime separately.
+    SELF_CONTAINED=true
+fi
 
 if ((SKIP_TESTS == 0)); then
-    echo "Running MOMI GML Fork tests on $(uname -s)..."
+    echo "Running MOMI - GML Edition tests on $(uname -s)..."
     dotnet restore "$SOLUTION" --configfile "$NUGET_CONFIG"
     dotnet test "$SOLUTION" -c "$CONFIGURATION" --no-restore
 fi
@@ -77,22 +84,44 @@ mkdir -p "$OUTPUT/gui" "$OUTPUT/cli"
 echo "Publishing GUI for $RUNTIME..."
 dotnet restore "$GUI_PROJECT" -r "$RUNTIME" --configfile "$NUGET_CONFIG"
 dotnet publish "$GUI_PROJECT" -c "$CONFIGURATION" -r "$RUNTIME" \
-    --self-contained false --no-restore -o "$OUTPUT/gui"
+    --self-contained "$SELF_CONTAINED" --no-restore -o "$OUTPUT/gui"
 
 echo "Publishing CLI for $RUNTIME..."
 dotnet restore "$CLI_PROJECT" -r "$RUNTIME" --configfile "$NUGET_CONFIG"
 dotnet publish "$CLI_PROJECT" -c "$CONFIGURATION" -r "$RUNTIME" \
-    --self-contained false --no-restore -o "$OUTPUT/cli"
+    --self-contained "$SELF_CONTAINED" --no-restore -o "$OUTPUT/cli"
+
+if [[ "$RUNTIME" == osx-* ]]; then
+    APP_NAME="MOMI - GML Edition.app"
+    APP_ROOT="$OUTPUT/$APP_NAME"
+    mkdir -p "$APP_ROOT/Contents/MacOS" "$APP_ROOT/Contents/Resources"
+    cp -a "$OUTPUT/gui/." "$APP_ROOT/Contents/MacOS/"
+    cp "$ROOT/upstream/ModsOfMistriaGUI/Assets/icon.png" \
+        "$APP_ROOT/Contents/Resources/MOMI-GML-Edition.png"
+    sed -e "s/@VERSION@/$VERSION/g" \
+        "$ROOT/packaging/macos/Info.plist" > "$APP_ROOT/Contents/Info.plist"
+    chmod +x "$APP_ROOT/Contents/MacOS/MOMI-GML-Edition"
+    echo "Created $APP_ROOT"
+fi
 
 if ((PACKAGE == 1)); then
     mkdir -p "$ROOT/release"
-    VERSION="$(dotnet msbuild "$GUI_PROJECT" -nologo -verbosity:quiet -getProperty:Version)"
     if [[ "$RUNTIME" == "win-x64" ]]; then
-        SOURCE="$OUTPUT/gui/MOMI-GML-Fork.exe"
-        ASSET="$ROOT/release/MOMI-GML-Fork-$VERSION-$RUNTIME.exe"
+        SOURCE="$OUTPUT/gui/MOMI-GML-Edition.exe"
+        ASSET="$ROOT/release/MOMI-GML-Edition-$VERSION-$RUNTIME.exe"
+    elif [[ "$RUNTIME" == "linux-x64" ]]; then
+        SOURCE="$OUTPUT/gui/MOMI-GML-Edition-linux"
+        ASSET="$ROOT/release/MOMI-GML-Edition-$VERSION-$RUNTIME"
     else
-        SOURCE="$OUTPUT/gui/MOMI-GML-Fork-linux"
-        ASSET="$ROOT/release/MOMI-GML-Fork-$VERSION-$RUNTIME"
+        ASSET="$ROOT/release/MOMI-GML-Edition-$VERSION-$RUNTIME.zip"
+        rm -f "$ASSET"
+        (
+            cd "$OUTPUT"
+            zip -qry "$ASSET" "MOMI - GML Edition.app"
+        )
+        echo "Created $ASSET"
+        echo "Build complete: $OUTPUT"
+        exit 0
     fi
     cp "$SOURCE" "$ASSET"
     chmod +x "$ASSET"
