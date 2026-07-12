@@ -67,8 +67,10 @@ CLI_PROJECT="$ROOT/upstream/ModsOfMistriaCommandLine/ModsOfMistriaCommandLine.cs
 OUTPUT="$ROOT/dist/$RUNTIME"
 VERSION="$(dotnet msbuild "$GUI_PROJECT" -nologo -verbosity:quiet -getProperty:Version)"
 SELF_CONTAINED=false
-if [[ "$RUNTIME" == osx-* ]]; then
-    # macOS users should not need to install a matching .NET runtime separately.
+if [[ "$RUNTIME" == linux-* || "$RUNTIME" == osx-* ]]; then
+    # Downloaded Linux/macOS applications must run without a separately discoverable
+    # .NET installation. Windows remains framework-dependent to avoid Defender's
+    # extract-all single-file behavior heuristic.
     SELF_CONTAINED=true
 fi
 

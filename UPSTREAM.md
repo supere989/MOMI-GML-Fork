@@ -8,4 +8,4 @@
 - Source archive SHA-256: `E83E82BFC321ECB9C76AD6AE9F433026847CA8BEF604C2C244756DB4620358E6`
 - License: GNU GPL; see `upstream/LICENCE.txt`
 
-Local edition version: `1.1.1-gml`.
+Local edition version: `1.1.2-gml`.
