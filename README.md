@@ -1,6 +1,6 @@
-# MOMI GML EDITION
+# MOMI - GML Edition
 
-Experimental, independently testable fork of Mods of Mistria Installer (MOMI).
+An independently testable GML-focused edition of Mods of Mistria Installer (MOMI).
 It is based on upstream MOMI v0.13.0 and adds manifest-declared, anchor-validated
 GML source patches for behavior mods.
 
@@ -19,30 +19,57 @@ directory. The unmodified upstream source and source archive are retained under
 
 ## Build and test
 
-1. On Windows, run `Build.cmd`. On Linux, run `./Build.sh`.
-2. Put any fork-compatible test mods in `sandbox/mods`.
+1. On Windows, run `Build.cmd`. On Linux, run `./Build.sh`. On macOS, run
+   `./Build.sh --runtime osx-arm64 --package` for Apple Silicon or substitute
+   `osx-x64` for Intel.
+2. Put compatible test mods in `sandbox/mods`.
 3. Run `Run-Sandbox-GUI.cmd`, or use `Run-Sandbox-CLI.cmd` for a repeatable test.
 4. Use `Reset-Sandbox.cmd` whenever you want to restore the sandbox archive to its
    vanilla baseline.
 
-Build output is separated by runtime under `dist/win-x64` or `dist/linux-x64`.
-The `--package` option copies only the GUI executable to `release/`; public
-releases do not wrap the application in an additional directory/archive layout.
-The applications are deliberately named `MOMI-GML-Fork` and
-`MOMI-GML-Fork-cli` (with `.exe` on Windows), and the GUI title says
+Build output is separated by runtime under `dist/win-x64`, `dist/linux-x64`,
+`dist/osx-arm64`, or `dist/osx-x64`.
+The `--package` option copies only the GUI executable to `release/` on Windows
+and Linux. On macOS it creates a ZIP containing the required `.app` bundle.
+The applications are deliberately named `MOMI-GML-Edition` and
+`MOMI-GML-Edition-cli` (with `.exe` on Windows), and the GUI title says
 **Experimental**, so they are visibly distinct from official MOMI.
 
-Building requires the .NET 8 SDK. Published applications remain
-framework-dependent and use the installed .NET 8 Desktop Runtime. Keeping the
-runtime outside the unsigned fork executable avoids an extract-all packaging
-pattern that Windows Defender's behavior heuristic can flag.
+Use the GUI's **Import Mods** pane to select one or more compatible ZIP packages.
+**Import & Deploy** copies the selected packages into the configured mods folder,
+enables them in the active profile, refreshes **Manage Mods**, and installs the
+complete enabled profile into the configured game archive. Existing packages are
+never silently overwritten; remove the managed copy before importing a replacement.
 
-Pull requests are tested and published on both Ubuntu and Windows in GitHub
+Building requires the .NET 8 SDK. Windows and Linux applications remain
+framework-dependent and use the installed .NET 8 Desktop Runtime. Keeping the
+runtime outside those unsigned executables avoids an extract-all packaging pattern
+that Windows Defender's behavior heuristic can flag. macOS packages are
+self-contained because a matching .NET installation cannot be assumed.
+
+Pull requests are tested and published on Ubuntu, Windows, and macOS in GitHub
 Actions.
 
-## Fork CLI path controls
+## Best-effort macOS support
 
-The GUI and CLI understand these fork-only options:
+Fields of Mistria does not currently ship a native macOS build. The macOS MOMI
+application therefore manages a Windows installation inside CrossOver or Whisky.
+It searches common bottle locations, while the game, mods, and game-config folders
+can all be selected manually when automatic discovery is incomplete.
+
+macOS packages are self-contained `.app` bundles delivered in ZIP files for Apple
+Silicon and Intel. They are unsigned and not notarized because this project has no
+Apple signing environment. Gatekeeper may require the user to explicitly approve
+the application. Automatic game restart is disabled on macOS; restart the game
+through CrossOver or Whisky after deployment. macOS support is maintained through
+CI compilation and community issue reports rather than hardware validation.
+Use the repository's **macOS compatibility report** issue form for problems and
+include the macOS version, CPU architecture, compatibility-layer version, bottle
+name, configured paths, and MOMI log output.
+
+## CLI path controls
+
+The GUI and CLI understand these edition-specific options:
 
 ```text
 --game-dir <directory>
@@ -88,7 +115,7 @@ legacy behavior of running every applicable file scanner. The GUI can migrate an
 extracted schema 1 mod by detecting these mechanisms and backing up its manifest;
 pre-0.12 engine mods and undeclared raw GML require manual conversion.
 
-The stable fork release line starts at `1.0.x`; schema-2 support first appeared in `0.91.0`, so that minimum version prevents
+The stable GML Edition release line starts at `1.0.x`; schema-2 support first appeared in `0.91.0`, so that minimum version prevents
 official MOMI 0.12.x from accepting a patch-only mod it cannot install.
 
 ## Publishing notes

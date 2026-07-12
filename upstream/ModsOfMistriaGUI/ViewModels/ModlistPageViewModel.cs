@@ -29,9 +29,16 @@ public partial class ModlistPageViewModel : PageViewBase
     public ModlistPageViewModel(Settings settings)
     {
         _settings = settings;
-        _settings.PropertyChanged += (_, _) => { Task.Run(UpdateModlist); };
+        _settings.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(Settings.ConfigLocation))
+                OnPropertyChanged(nameof(ConfigLocation));
+            Task.Run(UpdateModlist);
+        };
         Task.Run(UpdateModlist);
     }
+
+    public string ConfigLocation => _settings.ConfigLocation;
 
     // ── Profile management ────────────────────────────────────────────────────────
 
@@ -219,6 +226,8 @@ public partial class ModlistPageViewModel : PageViewBase
         MistriaLocation = _settings.MistriaLocation;
         ModsLocation    = _settings.ModsLocation;
 
+        foreach (var disposable in Mods.Select(model => model.Mod).OfType<IDisposable>())
+            disposable.Dispose();
         Mods.Clear();
 
         if (Directory.Exists(ModsLocation))
@@ -426,6 +435,46 @@ public partial class ModlistPageViewModel : PageViewBase
 
     public ObservableCollection<ModModel> Mods { get; } = [];
 
+    public void EnableImportedModsAndDeploy(IEnumerable<string> importedIds)
+    {
+        if (!_settings.ValidMistriaLocation() || !_settings.ValidModsLocation())
+            throw new InvalidOperationException("Select valid game and mods folders before deploying imported mods.");
+
+        if (_profileManager is not null)
+            SaveCurrentProfileState();
+        else
+            _profileManager = new ProfileManager(_settings.ModsLocation);
+
+        var ids = importedIds
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (ids.Count == 0)
+            throw new InvalidOperationException("No imported mod IDs were supplied for deployment.");
+
+        _profileManager.EnableModsInCurrentProfile(ids);
+        UpdateModlist(true);
+
+        var imported = Mods
+            .Where(model => ids.Contains(model.Mod.GetId(), StringComparer.OrdinalIgnoreCase))
+            .ToList();
+        if (imported.Count != ids.Count)
+            throw new InvalidOperationException("One or more imported packages could not be loaded into Manage Mods.");
+
+        var invalid = imported.Where(model => model.InError).ToList();
+        if (invalid.Count > 0)
+        {
+            throw new InvalidDataException(
+                "Imported packages contain validation errors:\n" +
+                string.Join("\n", invalid.Select(model => $"• {model.Full}: {model.Errors}")));
+        }
+
+        if (!CanInstall())
+            throw new InvalidOperationException("The active profile cannot be deployed with the current game settings.");
+
+        InstallMods();
+    }
+
     // ── Commands ──────────────────────────────────────────────────────────────────
 
     [RelayCommand(CanExecute = nameof(CanInstall))]
@@ -501,6 +550,25 @@ public partial class ModlistPageViewModel : PageViewBase
     }
 
     [RelayCommand]
+    private async Task SelectConfigLocation()
+    {
+        var topLevel = App.TopLevel;
+        if (topLevel is null) return;
+
+        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Select Fields of Mistria Config Folder",
+            AllowMultiple = false
+        });
+
+        if (folders.Count != 1) return;
+        var path = folders[0].TryGetLocalPath();
+        if (path is null) return;
+
+        _settings.ConfigLocation = Path.GetFullPath(path);
+    }
+
+    [RelayCommand]
     private void EnableAllMods()
     {
         foreach (var m in Mods) m.Enabled = true;
@@ -557,7 +625,11 @@ public partial class ModlistPageViewModel : PageViewBase
         }
         catch (Exception e)
         {
-            Exception = e.Message;
+            Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                Exception = e.Message;
+                IsInstalling = false;
+            });
         }
     }
 

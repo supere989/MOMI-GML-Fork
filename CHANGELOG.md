@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1-gml
+
+- Displayed the application version in the window title and a persistent lower-left footer.
+- Added an Import Mods pane for selecting and reviewing MOMI-compatible ZIP packages.
+- Imported packages are copied into the configured mods folder, enabled in the active
+  profile, shown in Manage Mods, and deployed through MOMI's normal full-profile install.
+- Added conflict checks for invalid packages, duplicate mod IDs, and existing packages.
+- Renamed the user-facing application and release artifacts to MOMI - GML Edition.
+- Added best-effort Intel and Apple Silicon macOS application bundles, CrossOver/Whisky
+  discovery, and manual game-config folder selection.
+
 ## 1.0.1-gmlfork
 
 - Removed the bundled example mod; mods are maintained and released from their own repositories.

@@ -18,10 +18,16 @@ jobs:
         include:
           - os: ubuntu-latest
             runtime: linux-x64
-            executable: dist/linux-x64/gui/MOMI-GML-Fork-linux
+            executable: dist/linux-x64/gui/MOMI-GML-Edition-linux
           - os: windows-latest
             runtime: win-x64
-            executable: dist/win-x64/gui/MOMI-GML-Fork.exe
+            executable: dist/win-x64/gui/MOMI-GML-Edition.exe
+          - os: macos-latest
+            runtime: osx-arm64
+            executable: release/MOMI-GML-Edition-*-osx-arm64.zip
+          - os: macos-latest
+            runtime: osx-x64
+            executable: release/MOMI-GML-Edition-*-osx-x64.zip
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -41,9 +47,13 @@ jobs:
         shell: pwsh
         run: ./Build.ps1 -Runtime win-x64
 
+      - name: Test and package macOS
+        if: runner.os == 'macOS'
+        run: ./Build.sh --runtime ${{ matrix.runtime }} --package
+
       - name: Upload binaries
         uses: actions/upload-artifact@v4
         with:
-          name: MOMI-GML-Fork-${{ matrix.runtime }}
+          name: MOMI-GML-Edition-${{ matrix.runtime }}
           path: ${{ matrix.executable }}
           if-no-files-found: error

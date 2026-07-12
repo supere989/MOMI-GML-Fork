@@ -7,6 +7,12 @@ namespace Garethp.ModsOfMistriaInstallerLib;
 
 public class MistriaLocator
 {
+    /// <summary>
+    /// Optional GUI-selected config directory. Command-line/environment overrides
+    /// still take precedence so isolated test runs remain deterministic.
+    /// </summary>
+    public static string? GameConfigLocationOverride { get; set; }
+
     public static string? GetMistriaLocation()
     {
         var configuredLocation = Environment.GetEnvironmentVariable("MOMI_GAME_PATH");
@@ -94,34 +100,61 @@ public class MistriaLocator
     public static IEnumerable<string> GetGameConfigDirectories()
     {
         var configuredLocation = Environment.GetEnvironmentVariable("MOMI_CONFIG_PATH");
+        if (string.IsNullOrWhiteSpace(configuredLocation))
+            configuredLocation = GameConfigLocationOverride;
         if (!string.IsNullOrWhiteSpace(configuredLocation))
         {
             var fullConfiguredLocation = Path.GetFullPath(configuredLocation.Trim().Trim('"'));
             if (!Directory.Exists(fullConfiguredLocation))
             {
                 throw new DirectoryNotFoundException(
-                    $"MOMI_CONFIG_PATH does not identify an existing config directory: {fullConfiguredLocation}");
+                    $"The configured game config path does not identify an existing directory: {fullConfiguredLocation}");
             }
 
             yield return fullConfiguredLocation;
             yield break;
         }
 
-        var root = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FieldsOfMistria");
+        var roots = new List<string>
+        {
+            Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "FieldsOfMistria")
+        };
 
-        if (!Directory.Exists(root)) yield break;
+        if (OperatingSystem.IsMacOS())
+            roots.AddRange(GetMacBottleConfigRoots());
 
-        var withSaves = Directory.GetDirectories(root)
-            .Where(d => Directory.Exists(Path.Combine(d, "saves")))
-            .ToList();
+        var comparer = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+            ? StringComparer.OrdinalIgnoreCase
+            : StringComparer.Ordinal;
+
+        foreach (var root in roots.Where(Directory.Exists).Distinct(comparer))
+        {
+            foreach (var directory in ExpandGameConfigRoot(root))
+                yield return directory;
+        }
+    }
+
+    private static IEnumerable<string> ExpandGameConfigRoot(string root)
+    {
+        List<string> withSaves;
+        try
+        {
+            withSaves = Directory.GetDirectories(root)
+                .Where(directory => Directory.Exists(Path.Combine(directory, "saves")))
+                .ToList();
+        }
+        catch (Exception exception) when (exception is UnauthorizedAccessException or IOException)
+        {
+            yield break;
+        }
 
         if (withSaves.Count > 0)
         {
-            foreach (var d in withSaves) yield return d;
+            foreach (var directory in withSaves) yield return directory;
         }
-        else if (Directory.Exists(Path.Combine(root, "saves")))
+        else
         {
             yield return root;
         }
@@ -165,6 +198,15 @@ public class MistriaLocator
             $"{Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)}/Library/Application Support/CrossOver/Bottles/Steam/drive_c/Program Files (x86)/Steam/steamapps"
         };
 
+        if (OperatingSystem.IsMacOS())
+        {
+            locations.AddRange(GetMacBottleDirectories().SelectMany(bottle => new[]
+            {
+                Path.Combine(bottle, "drive_c", "Program Files (x86)", "Steam", "steamapps"),
+                Path.Combine(bottle, "drive_c", "Program Files", "Steam", "steamapps")
+            }));
+        }
+
         var drivePotentialLocations = new List<string>
         {
             "SteamLibrary/steamapps/",
@@ -182,6 +224,47 @@ public class MistriaLocator
         
         return locations
             .ToList();
+    }
+
+    private static IEnumerable<string> GetMacBottleConfigRoots()
+    {
+        foreach (var bottle in GetMacBottleDirectories())
+        {
+            var usersRoot = Path.Combine(bottle, "drive_c", "users");
+            if (!Directory.Exists(usersRoot)) continue;
+
+            IEnumerable<string> users;
+            try { users = Directory.GetDirectories(usersRoot); }
+            catch (Exception exception) when (exception is UnauthorizedAccessException or IOException) { continue; }
+
+            foreach (var user in users)
+            {
+                var config = Path.Combine(user, "AppData", "Local", "FieldsOfMistria");
+                if (Directory.Exists(config)) yield return config;
+            }
+        }
+    }
+
+    private static IEnumerable<string> GetMacBottleDirectories()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var bottleRoots = new[]
+        {
+            Path.Combine(home, "Library", "Application Support", "CrossOver", "Bottles"),
+            Path.Combine(home, "Library", "Application Support", "com.isaacmarovitz.Whisky", "Bottles"),
+            Path.Combine(home, "Library", "Containers", "com.isaacmarovitz.Whisky", "Bottles"),
+            Path.Combine(home, "Library", "Containers", "com.isaacmarovitz.Whisky", "Data",
+                "Library", "Application Support", "com.isaacmarovitz.Whisky", "Bottles")
+        };
+
+        foreach (var root in bottleRoots.Where(Directory.Exists))
+        {
+            string[] bottles;
+            try { bottles = Directory.GetDirectories(root); }
+            catch (Exception exception) when (exception is UnauthorizedAccessException or IOException) { continue; }
+
+            foreach (var bottle in bottles) yield return bottle;
+        }
     }
 
     public static List<IMod> GetMods(string mistriaLocation, string modsLocation)

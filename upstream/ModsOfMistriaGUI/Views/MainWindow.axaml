@@ -5,9 +5,8 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         xmlns:vm="using:Garethp.ModsOfMistriaGUI.ViewModels"
         x:Class="Garethp.ModsOfMistriaGUI.Views.MainWindow"
-        xmlns:lang="clr-namespace:Garethp.ModsOfMistriaInstallerLib.Lang;assembly=ModsOfMistriaInstallerLib"
         x:DataType="vm:MainWindowViewModel"
-        Title="{x:Static lang:Resources.GUIApplicationTitle}"
+        Title="{Binding WindowTitle}"
         Icon="/Assets/small_icon.png"
         Width="1000" Height="800">
     
@@ -28,11 +27,37 @@
         <vm:MainWindowViewModel />
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,*,Auto">
         <Image Source="/Assets/header.jpg" MaxHeight="350"/>
 
-        <Panel Grid.Row="1" Margin="50 20 50 0">
-            <TransitioningContentControl Content="{Binding CurrentPage}" />
-        </Panel>
+        <Grid Grid.Row="1" ColumnDefinitions="180,*">
+            <Border BorderBrush="#30000000" BorderThickness="0 0 1 0" Padding="16 20">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="MOMI" FontSize="18" FontWeight="SemiBold" Margin="4 0 0 8" />
+                    <Button x:Name="ManageModsNavigationButton"
+                            HorizontalContentAlignment="Left"
+                            Content="Manage Mods"
+                            Command="{Binding ShowModlistCommand}"
+                            IsEnabled="{Binding CanNavigate}" />
+                    <Button x:Name="ImportModsNavigationButton"
+                            HorizontalContentAlignment="Left"
+                            Content="Import Mods"
+                            Command="{Binding ShowImportModsCommand}"
+                            IsEnabled="{Binding CanNavigate}" />
+                </StackPanel>
+            </Border>
+
+            <Panel Grid.Column="1" Margin="30 20 40 16">
+                <TransitioningContentControl Content="{Binding CurrentPage}" />
+            </Panel>
+        </Grid>
+
+        <Border Grid.Row="2" BorderBrush="#30000000" BorderThickness="0 1 0 0" Padding="16 8">
+            <TextBlock x:Name="VersionFooterText"
+                       HorizontalAlignment="Left"
+                       Text="{Binding VersionText}"
+                       Foreground="Gray"
+                       FontSize="12" />
+        </Border>
     </Grid>
 </Window>

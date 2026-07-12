@@ -27,6 +27,12 @@ public sealed class GameRestartMonitor : IDisposable
 
     public void Start()
     {
+        // The game is a Windows executable inside a compatibility bottle on macOS.
+        // Relaunching it correctly requires bottle-specific CrossOver/Whisky state,
+        // so best-effort macOS support leaves restart control to the user.
+        if (OperatingSystem.IsMacOS())
+            return;
+
         if (!Directory.Exists(_watchRoot))
             return;
 

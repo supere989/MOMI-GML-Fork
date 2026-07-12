@@ -92,14 +92,29 @@ public class ZipMod() : IMod, IDisposable
         if (!File.Exists(ZipPath)) return null;
 
         var zipFile = ZipFile.OpenRead(ZipPath);
+        try
+        {
+            var manifestFiles = zipFile.Entries
+                .Where(entry => entry.Name is "manifest.json" or "manifest.toml")
+                .ToList();
 
-        var manifestFiles = zipFile.Entries.Where(entry => entry.Name is "manifest.json" or "manifest.toml").ToList();
+            if (manifestFiles.Count != 1)
+            {
+                zipFile.Dispose();
+                return null;
+            }
 
-        if (manifestFiles.Count() != 1) return null;
+            var internalLocation = manifestFiles[0].FullName
+                .Replace("manifest.json", "")
+                .Replace("manifest.toml", "");
 
-        var internalLocation = manifestFiles.First().FullName.Replace("manifest.json", "").Replace("manifest.toml", "");
-
-        return new ZipMod(zipFile, internalLocation, ZipPath);
+            return new ZipMod(zipFile, internalLocation, ZipPath);
+        }
+        catch
+        {
+            zipFile.Dispose();
+            throw;
+        }
     }
 
     public string GetAuthor() => _author;

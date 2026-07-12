@@ -4,7 +4,8 @@ namespace Garethp.ModsOfMistriaGUI.Models;
 
 public static class SettingsStore
 {
-    private const string DirectoryName = "MOMI-GML-Fork";
+    private const string DirectoryName = "MOMI-GML-Edition";
+    private const string LegacyDirectoryName = "MOMI-GML-Fork";
     private const string FileName = "settings.json";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -23,7 +24,18 @@ public static class SettingsStore
 
     public static Settings Load(string? path = null)
     {
-        path ??= GetSettingsPath();
+        if (path is null)
+        {
+            path = GetSettingsPath();
+            if (!File.Exists(path))
+            {
+                var localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                if (string.IsNullOrWhiteSpace(localData))
+                    localData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
+                var legacyPath = Path.Combine(localData, LegacyDirectoryName, FileName);
+                if (File.Exists(legacyPath)) path = legacyPath;
+            }
+        }
         if (!File.Exists(path)) return new Settings();
 
         try

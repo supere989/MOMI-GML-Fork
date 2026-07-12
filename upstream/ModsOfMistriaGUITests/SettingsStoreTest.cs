@@ -25,12 +25,14 @@ public class SettingsStoreTest
     public void SavesAndLoadsSelectedPaths()
     {
         var settings = new Settings("C:/Games/Fields of Mistria", "C:/Users/test/mistria-mods");
+        settings.ConfigLocation = "C:/Users/test/AppData/Local/FieldsOfMistria/beta";
 
         Assert.That(SettingsStore.TrySave(settings, _settingsPath), Is.True);
 
         var loaded = SettingsStore.Load(_settingsPath);
         Assert.That(loaded.MistriaLocation, Is.EqualTo(settings.MistriaLocation));
         Assert.That(loaded.ModsLocation, Is.EqualTo(settings.ModsLocation));
+        Assert.That(loaded.ConfigLocation, Is.EqualTo(settings.ConfigLocation));
     }
 
     [Test]
@@ -43,5 +45,6 @@ public class SettingsStoreTest
 
         Assert.That(loaded.MistriaLocation, Is.Empty);
         Assert.That(loaded.ModsLocation, Is.Empty);
+        Assert.That(loaded.ConfigLocation, Is.Empty);
     }
 }

@@ -13,18 +13,18 @@ var informationalVersion =
 
 if (args.Contains("--version"))
 {
-    Console.WriteLine($"MOMI GML Fork {informationalVersion} (file version {currentVersionString})");
+    Console.WriteLine($"MOMI - GML Edition {informationalVersion} (file version {currentVersionString})");
     Environment.Exit(0);
 }
 
 if (args.Contains("--help"))
 {
-    Console.WriteLine("MOMI GML Fork (Experimental)");
+    Console.WriteLine("MOMI - GML Edition (Experimental)");
     Console.WriteLine("  --game-dir <path>   Fields of Mistria test directory");
     Console.WriteLine("  --mods-dir <path>   Mod source directory");
     Console.WriteLine("  --config-dir <path> Isolated game config directory");
     Console.WriteLine("  --uninstall         Restore assets.zip from assets.bak.zip");
-    Console.WriteLine("  --version           Display fork version");
+    Console.WriteLine("  --version           Display application version");
     Environment.Exit(0);
 }
 
