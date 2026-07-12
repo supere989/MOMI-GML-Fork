@@ -11,7 +11,7 @@ using Tomlyn.Model;
 
 namespace Garethp.ModsOfMistriaInstallerLib.ModTypes;
 
-public class RarMod() : IMod
+public class RarMod() : IMod, IDisposable
 {
     private string _name = "";
 
@@ -28,12 +28,15 @@ public class RarMod() : IMod
     private IRarArchive? _rarFile;
 
     private string _basePath = "";
+    private string _location = "";
     
     private bool _isInstalled = false;
 
     private List<ModRequirement> _requirements = [];
 
     private List<GmlPatchDefinition> _gmlPatches = [];
+
+    private List<string> _deployments = [];
 
     private string? _updateUrl;
 
@@ -55,7 +58,7 @@ public class RarMod() : IMod
     private IArchiveEntry? GetEntry(string path) =>
         _rarFile is null ? null : GetEntry(_rarFile, path);
 
-    private RarMod(IRarArchive rarFile, string basePath) : this()
+    private RarMod(IRarArchive rarFile, string basePath, string location) : this()
     {
         var manifestFile = GetEntry(rarFile, basePath + "manifest.json") ?? GetEntry(rarFile, basePath + "manifest.toml");
         if (manifestFile is null) return;
@@ -77,11 +80,13 @@ public class RarMod() : IMod
         _manifestVersion = manifest.ManifestVersion;
         _requirements = manifest.Requirements;
         _gmlPatches = manifest.GmlPatches;
+        _deployments = manifest.Deployments;
         _downloadUrl = manifest.DownloadUrl;
         _updateUrl = manifest.UpdateUrl;
         
         _rarFile = rarFile;
         _basePath = basePath;
+        _location = location;
     }
 
     private string ReadEntry(IRarArchive? rarFile, string entryName)
@@ -112,7 +117,7 @@ public class RarMod() : IMod
 
         var internalLocation = manifestFiles.First().Key.Replace("manifest.json", "").Replace("manifest.toml", "");
 
-        return new RarMod(rarFile, internalLocation);
+        return new RarMod(rarFile, internalLocation, rarPath);
     }
 
     public string GetAuthor() => _author;
@@ -121,7 +126,7 @@ public class RarMod() : IMod
 
     public string GetVersion() => _version;
 
-    public string GetLocation() => "";
+    public string GetLocation() => _location;
 
     public string GetMinimumInstallerVersion() => _minimumInstallerVersion;
 
@@ -160,6 +165,9 @@ public class RarMod() : IMod
             _validation.Errors.Add(new ValidationMessage(this, Path.Combine(GetLocation(), "manifest.json"),
                 Resources.CoreManifestHasNoVersion));
         }
+
+        foreach (var error in ModDeploymentSchema.Validate(this))
+            _validation.Errors.Add(new ValidationMessage(this, "manifest.json", error));
         
         try
         {
@@ -248,6 +256,10 @@ public class RarMod() : IMod
 
     public List<GmlPatchDefinition> GetGmlPatches() => _gmlPatches;
 
+    public List<string> GetDeployments() => _deployments;
+
     public string? GetUpdateUrl()   => _updateUrl;
     public string? GetDownloadUrl() => _downloadUrl;
+
+    public void Dispose() => _rarFile?.Dispose();
 }

@@ -1,14 +1,32 @@
 # MOMI GML Fork validation results
 
-Final local validation: 2026-07-11, Windows x64, Fields of Mistria 0.16.2.
+## Current native Linux validation
+
+Validated 2026-07-11 against Fields of Mistria 0.16.3 and Taste to Learn 1.0.2.
+
+- The exact confirmed-consumption anchor matched once in the vanilla archive.
+- The fork installed exactly one marked Taste to Learn block.
+- A deliberate bad runtime-test anchor caused a nonzero exit and restored the
+  complete archive byte-for-byte.
+- The updated runtime test launched through the native Maybe-engine executable,
+  consumed locked Deviled Eggs, and reported `All tests passed successfully!`.
+- The test verified both persistent outcomes: the item became acquired and its
+  recipe became unlocked.
+- The live Steam archive was not modified. Its SHA-256 remained
+  `AB1196CBB7E93C14DC459C5A518212080E8056DF45FB86BCDA3BAF84E3AF7611`.
+
+## Earlier Windows validation
+
+Validated 2026-07-11 on Windows x64 against Fields of Mistria 0.16.2.
 
 ## Automated and build validation
 
-- Library tests: 80 passed, 0 failed.
-- GUI headless tests: 1 passed, 0 failed.
+- Library tests: 86 passed, 0 failed.
+- GUI headless tests: 6 passed, 0 failed, including mods-folder picker visibility,
+  settings persistence, and schema-migration visibility coverage.
 - NuGet vulnerability audit: 0 reported direct or transitive vulnerabilities.
 - GUI publish startup smoke test: passed.
-- CLI `--version`: `MOMI GML Fork 0.90.0-gmlfork (file version 0.90.0.0)`.
+- CLI `--version`: `MOMI GML Fork 0.91.0-gmlfork (file version 0.91.0.0)`.
 - A benign local RAR was opened and enumerated successfully through the upgraded
   SharpCompress API.
 

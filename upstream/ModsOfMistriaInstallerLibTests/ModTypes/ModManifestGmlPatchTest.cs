@@ -16,6 +16,7 @@ public class ModManifestGmlPatchTest
               "name": "Patch Mod",
               "author": "Tester",
               "version": "1.0.0",
+              "deployments": ["json", "gmlPatches"],
               "gmlPatches": [
                 {
                   "id": "learn-food",
@@ -53,6 +54,7 @@ public class ModManifestGmlPatchTest
                 "gml/learn-drink.content.gml",
                 1)
         }));
+        Assert.That(manifest.Deployments, Is.EqualTo(new[] { "json", "gmlPatches" }));
     }
 
     [Test]
@@ -62,6 +64,7 @@ public class ModManifestGmlPatchTest
             name = "Patch Mod"
             author = "Tester"
             version = "1.0.0"
+            deployments = ["toml", "gmlPatches"]
 
             [[gmlPatches]]
             id = "learn-food"
@@ -84,6 +87,7 @@ public class ModManifestGmlPatchTest
                 "gml/learn-food.content.gml",
                 3)
         }));
+        Assert.That(manifest.Deployments, Is.EqualTo(new[] { "toml", "gmlPatches" }));
     }
 
     [Test]

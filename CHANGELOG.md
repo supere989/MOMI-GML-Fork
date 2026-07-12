@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.91.0-gmlfork
+
+- Added manifest schema 2 with explicit deployment mechanism declarations.
+- Preserved implicit deployment scanning for legacy schema 1 mods.
+- Added opt-in, backed-up migration for safely convertible extracted mods.
+- Refused automatic migration for pre-0.12 engine content and undeclared raw GML.
+
+## 0.90.1-gmlfork
+
+- Added an always-available mods folder picker to the main mod list screen.
+- Persisted the selected game and mods folders per user on Windows and Linux.
+- Preserved environment-variable path overrides for isolated build and runtime tests.
+
 ## 0.90.0-gmlfork
 
 - Based the fork on official MOMI v0.12.6.

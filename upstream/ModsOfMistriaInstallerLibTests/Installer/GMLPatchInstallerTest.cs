@@ -21,15 +21,15 @@ public class GMLPatchInstallerTest
         var modifier = Modifier((Target, original));
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
-            [Patch("claire.test.operation", operation)]);
+            [Patch("kalypso706.test.operation", operation)]);
         var statuses = new List<string>();
 
         Installer(modifier).Install(mod, (message, _) => statuses.Add(message));
 
         var result = modifier.GetFile(Destination(Target));
-        var begin = result.IndexOf("// MOMI_GML_PATCH_BEGIN claire.test.operation", StringComparison.Ordinal);
+        var begin = result.IndexOf("// MOMI_GML_PATCH_BEGIN kalypso706.test.operation", StringComparison.Ordinal);
         var content = result.IndexOf("CONTENT", StringComparison.Ordinal);
-        var end = result.IndexOf("// MOMI_GML_PATCH_END claire.test.operation", StringComparison.Ordinal);
+        var end = result.IndexOf("// MOMI_GML_PATCH_END kalypso706.test.operation", StringComparison.Ordinal);
         var anchor = result.IndexOf("ANCHOR", StringComparison.Ordinal);
 
         Assert.Multiple(() =>
@@ -54,7 +54,7 @@ public class GMLPatchInstallerTest
         var modifier = Modifier((Target, "ANCHOR"));
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
-            [Patch("claire.test.prefix", "insert_after", "GML\\scripts\\example.gml")]);
+            [Patch("kalypso706.test.prefix", "insert_after", "GML\\scripts\\example.gml")]);
 
         Installer(modifier).Install(mod, (_, _) => { });
 
@@ -62,7 +62,7 @@ public class GMLPatchInstallerTest
         {
             Assert.That(
                 modifier.GetFile(Destination(Target)),
-                Does.Contain("// MOMI_GML_PATCH_BEGIN claire.test.prefix"));
+                Does.Contain("// MOMI_GML_PATCH_BEGIN kalypso706.test.prefix"));
             Assert.That(modifier.WritesFor(Destination(Target)), Is.EqualTo(1));
         });
     }
@@ -79,7 +79,7 @@ public class GMLPatchInstallerTest
         var modifier = Modifier((Target, original));
         var mod = Mod(
             [(AnchorFile, anchor), (ContentFile, content)],
-            [Patch("claire.test.newlines", "insert_after")]);
+            [Patch("kalypso706.test.newlines", "insert_after")]);
 
         Installer(modifier).Install(mod, (_, _) => { });
 
@@ -106,7 +106,7 @@ public class GMLPatchInstallerTest
         var modifier = Modifier((Target, original));
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
-            [Patch("claire.test.match_count", "insert_after")]);
+            [Patch("kalypso706.test.match_count", "insert_after")]);
 
         Assert.Throws<InvalidOperationException>(() =>
             Installer(modifier).Install(mod, (_, _) => { }));
@@ -119,14 +119,14 @@ public class GMLPatchInstallerTest
         var modifier = Modifier((Target, "ANCHOR\nmiddle\nANCHOR"));
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
-            [Patch("claire.test.two_matches", "insert_after", expectedMatches: 2)]);
+            [Patch("kalypso706.test.two_matches", "insert_after", expectedMatches: 2)]);
 
         Installer(modifier).Install(mod, (_, _) => { });
 
         Assert.That(
             CountOccurrences(
                 modifier.GetFile(Destination(Target)),
-                "// MOMI_GML_PATCH_BEGIN claire.test.two_matches"),
+                "// MOMI_GML_PATCH_BEGIN kalypso706.test.two_matches"),
             Is.EqualTo(2));
     }
 
@@ -141,7 +141,7 @@ public class GMLPatchInstallerTest
         var modifier = Modifier((Target, "ANCHOR"));
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
-            [Patch("claire.test.path", "insert_after", target)]);
+            [Patch("kalypso706.test.path", "insert_after", target)]);
 
         Assert.Throws<InvalidDataException>(() =>
             Installer(modifier).Install(mod, (_, _) => { }));
@@ -182,7 +182,7 @@ public class GMLPatchInstallerTest
         var mod = Mod(
             sourceFiles,
             [new GmlPatchDefinition(
-                "claire.test.missing_source",
+                "kalypso706.test.missing_source",
                 Target,
                 "insert_after",
                 anchorPath,
@@ -203,7 +203,7 @@ public class GMLPatchInstallerTest
                 (AnchorFile, pathToEmpty == AnchorFile ? " \r\n" : "ANCHOR"),
                 (ContentFile, pathToEmpty == ContentFile ? "\n" : "CONTENT")
             ],
-            [Patch("claire.test.empty_source", "insert_after")]);
+            [Patch("kalypso706.test.empty_source", "insert_after")]);
 
         Assert.Throws<InvalidDataException>(() =>
             Installer(modifier).Install(mod, (_, _) => { }));
@@ -216,7 +216,7 @@ public class GMLPatchInstallerTest
         var modifier = Modifier();
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
-            [Patch("claire.test.missing_target", "insert_after")]);
+            [Patch("kalypso706.test.missing_target", "insert_after")]);
 
         Assert.Throws<FileNotFoundException>(() =>
             Installer(modifier).Install(mod, (_, _) => { }));
@@ -230,8 +230,8 @@ public class GMLPatchInstallerTest
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
             [
-                Patch("claire.test.duplicate", "insert_after"),
-                Patch("CLAIRE.TEST.DUPLICATE", "insert_before")
+                Patch("kalypso706.test.duplicate", "insert_after"),
+                Patch("KALYPSO706.TEST.DUPLICATE", "insert_before")
             ]);
 
         Assert.Throws<InvalidDataException>(() =>
@@ -239,14 +239,14 @@ public class GMLPatchInstallerTest
         Assert.That(modifier.TotalWrites, Is.Zero);
     }
 
-    [TestCase("// MOMI_GML_PATCH_BEGIN claire.test.existing")]
-    [TestCase("// MOMI_GML_PATCH_END claire.test.existing")]
+    [TestCase("// MOMI_GML_PATCH_BEGIN kalypso706.test.existing")]
+    [TestCase("// MOMI_GML_PATCH_END kalypso706.test.existing")]
     public void RejectsEitherExistingApplicationMarker(string existingMarker)
     {
         var modifier = Modifier((Target, $"{existingMarker}\nANCHOR"));
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
-            [Patch("claire.test.existing", "insert_after")]);
+            [Patch("kalypso706.test.existing", "insert_after")]);
 
         Assert.Throws<InvalidOperationException>(() =>
             Installer(modifier).Install(mod, (_, _) => { }));
@@ -259,7 +259,7 @@ public class GMLPatchInstallerTest
         var modifier = Modifier((Target, "ANCHOR"));
         var mod = Mod(
             [(AnchorFile, "ANCHOR"), (ContentFile, "CONTENT")],
-            [Patch("claire.test.reapply", "insert_after")]);
+            [Patch("kalypso706.test.reapply", "insert_after")]);
         var installer = Installer(modifier);
 
         installer.Install(mod, (_, _) => { });
@@ -283,9 +283,9 @@ public class GMLPatchInstallerTest
                 (secondContent, "second();")
             ],
             [
-                Patch("claire.test.first", "insert_after"),
+                Patch("kalypso706.test.first", "insert_after"),
                 new GmlPatchDefinition(
-                    "claire.test.second",
+                    "kalypso706.test.second",
                     Target,
                     "insert_before",
                     secondAnchor,
@@ -322,9 +322,9 @@ public class GMLPatchInstallerTest
                 (otherContent, "second();")
             ],
             [
-                Patch("claire.test.atomic.first", "insert_after"),
+                Patch("kalypso706.test.atomic.first", "insert_after"),
                 new GmlPatchDefinition(
-                    "claire.test.atomic.second",
+                    "kalypso706.test.atomic.second",
                     otherTarget,
                     "insert_after",
                     otherAnchor,

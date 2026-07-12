@@ -114,6 +114,7 @@ public class GeneratedOverlayMod : IMod
     public string GetBasePath()              => _inner.GetBasePath();
     public List<ModRequirement> GetRequirements() => _inner.GetRequirements();
     public List<GmlPatchDefinition> GetGmlPatches() => _inner.GetGmlPatches();
+    public List<string> GetDeployments()             => _inner.GetDeployments();
     public string? GetUpdateUrl()   => _inner.GetUpdateUrl();
     public string? GetDownloadUrl() => _inner.GetDownloadUrl();
 

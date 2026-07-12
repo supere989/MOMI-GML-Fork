@@ -1,0 +1,47 @@
+name: Cross-platform build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.runtime }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            runtime: linux-x64
+          - os: windows-latest
+            runtime: win-x64
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test and publish Linux
+        if: runner.os == 'Linux'
+        run: ./Build.sh --runtime linux-x64
+
+      - name: Test and publish Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./Build.ps1 -Runtime win-x64
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOMI-GML-Fork-${{ matrix.runtime }}
+          path: dist/${{ matrix.runtime }}/
+          if-no-files-found: error

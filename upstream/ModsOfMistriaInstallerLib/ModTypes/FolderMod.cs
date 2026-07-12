@@ -30,6 +30,8 @@ public class FolderMod : IMod
 
     private List<GmlPatchDefinition> _gmlPatches = [];
 
+    private List<string> _deployments = [];
+
     private string? _updateUrl;
 
     private string? _downloadUrl;
@@ -68,6 +70,8 @@ public class FolderMod : IMod
     public List<ModRequirement> GetRequirements() => _requirements;
 
     public List<GmlPatchDefinition> GetGmlPatches() => _gmlPatches;
+
+    public List<string> GetDeployments() => _deployments;
 
     public string? GetUpdateUrl()   => _updateUrl;
     public string? GetDownloadUrl() => _downloadUrl;
@@ -108,6 +112,7 @@ public class FolderMod : IMod
             _manifestVersion = manifest.ManifestVersion,
             _requirements = manifest.Requirements,
             _gmlPatches = manifest.GmlPatches,
+            _deployments = manifest.Deployments,
             _updateUrl   = manifest.UpdateUrl,
             _downloadUrl = manifest.DownloadUrl
         };
@@ -132,6 +137,9 @@ public class FolderMod : IMod
             _validation.Errors.Add(new ValidationMessage(this, Path.Combine(_location, "manifest.json"),
                 Resources.CoreManifestHasNoVersion));
         }
+
+        foreach (var error in ModDeploymentSchema.Validate(this))
+            _validation.Errors.Add(new ValidationMessage(this, Path.Combine(_location, "manifest.json"), error));
 
         try
         {

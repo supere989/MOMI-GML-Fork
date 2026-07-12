@@ -50,6 +50,8 @@ public interface IMod
 
     public List<GmlPatchDefinition> GetGmlPatches() => [];
 
+    public List<string> GetDeployments() => [];
+
     // URL used to check for updates (GitHub repo URL or custom JSON endpoint).
     // Null means no update checking for this mod.
     public string? GetUpdateUrl();

@@ -53,6 +53,18 @@
                                Text="{x:Static lang:Resources.GUIFieldsOfMistriaDetectedLocation}" />
                     <TextBlock Text="{Binding MistriaLocation}" />
                 </WrapPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0 4 0 0">
+                    <TextBlock Margin="0 0 5 0" VerticalAlignment="Center"
+                               Text="{x:Static lang:Resources.GUISetupModsLocation}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                               Text="{Binding ModsLocation}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding ModsLocation}" />
+                    <Button x:Name="SelectModsLocationButton" Grid.Column="2" Margin="8 0 0 0"
+                            Content="Browse…"
+                            Command="{Binding SelectModsLocationCommand}"
+                            ToolTip.Tip="Choose a different mods folder" />
+                </Grid>
                 <TextBlock Text="{Binding ModsWillBeInstalledText}" />
 
                 <!-- Profile selector -->
@@ -107,6 +119,13 @@
                                         CornerRadius="4"
                                         VerticalAlignment="Center"
                                         ToolTip.Tip="{Binding UpdateTooltip}">↑ Update</Button>
+                                <Button IsVisible="{Binding IsLegacySchema}"
+                                        Command="{Binding $parent[ItemsRepeater].DataContext.MigrateModCommand}"
+                                        CommandParameter="{Binding}"
+                                        Margin="6 0 0 0"
+                                        Padding="5 1"
+                                        VerticalAlignment="Center"
+                                        ToolTip.Tip="{Binding MigrationTooltip}">Migrate…</Button>
                             </StackPanel>
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>

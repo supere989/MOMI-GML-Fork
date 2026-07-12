@@ -1,13 +1,16 @@
 {
   "name": "Taste to Learn",
-  "author": "Claire",
-  "version": "1.0.0",
+  "author": "Kalypso706",
+  "version": "1.0.2",
   "description": "Discover food and drinks in the Almanac and learn their recipes after consuming them.",
-  "minInstallerVersion": "0.90.0",
-  "manifestVersion": 1,
+  "minInstallerVersion": "0.91.0",
+  "manifestVersion": 2,
+  "deployments": [
+    "gmlPatches"
+  ],
   "gmlPatches": [
     {
-      "id": "claire.taste_to_learn.consume",
+      "id": "kalypso706.taste_to_learn.consume",
       "target": "gml/scripts/Player/AriFsm.gml",
       "operation": "insert_after",
       "anchorFile": "patches/consume.anchor.gml",

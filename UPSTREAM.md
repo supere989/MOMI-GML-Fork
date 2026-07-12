@@ -8,4 +8,4 @@
 - Source archive SHA-256: `26E3FEE97D3146CF8A27C856AE00A0BF9D21C360B2E3EF1C13536275BE2C9CA9`
 - License: GNU GPL; see `upstream/LICENCE.txt`
 
-Local fork version: `0.90.0-gmlfork`.
+Local fork version: `0.91.0-gmlfork`.

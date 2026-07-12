@@ -46,6 +46,11 @@ public partial class ModModel : ObservableObject
     public bool InError   => Mod.GetValidation().Status == ValidationStatus.Invalid;
     public bool IsValid   => Mod.GetValidation().Status == ValidationStatus.Valid;
 
+    public bool IsLegacySchema => ModDeploymentSchema.IsLegacy(Mod);
+
+    public string MigrationTooltip =>
+        $"Migrate manifest schema {Mod.GetManifestVersion()} to {ModDeploymentSchema.CurrentManifestVersion}";
+
     public string Warnings => string.Join("\r\n", Mod.GetValidation().Warnings.Select(w => w.Message));
     public string Errors   => string.Join("\r\n", Mod.GetValidation().Errors.Select(w => w.Message));
 

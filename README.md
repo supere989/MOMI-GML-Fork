@@ -19,20 +19,25 @@ directory. The unmodified upstream source and source archive are retained under
 
 ## Build and test
 
-1. Run `Build.cmd`.
+1. On Windows, run `Build.cmd`. On Linux, run `./Build.sh`.
 2. Put fork-compatible mods in `sandbox/mods` (Taste to Learn is copied there by
    the build/setup workflow).
 3. Run `Run-Sandbox-GUI.cmd`, or use `Run-Sandbox-CLI.cmd` for a repeatable test.
 4. Use `Reset-Sandbox.cmd` whenever you want to restore the sandbox archive to its
    vanilla baseline.
 
-The built applications are deliberately named `MOMI-GML-Fork.exe` and
-`MOMI-GML-Fork-cli.exe`, and the GUI title says **Experimental**, so they are
-visibly distinct from official MOMI.
+Build output is separated by runtime under `dist/win-x64` or `dist/linux-x64`.
+The applications are deliberately named `MOMI-GML-Fork` and
+`MOMI-GML-Fork-cli` (with `.exe` on Windows), and the GUI title says
+**Experimental**, so they are visibly distinct from official MOMI.
 
-This local build uses the installed .NET 8 Desktop Runtime (already present on
-this system). Keeping the runtime outside the unsigned fork executable avoids an
-extract-all packaging pattern that Windows Defender's behavior heuristic can flag.
+Building requires the .NET 8 SDK. Published applications remain
+framework-dependent and use the installed .NET 8 Desktop Runtime. Keeping the
+runtime outside the unsigned fork executable avoids an extract-all packaging
+pattern that Windows Defender's behavior heuristic can flag.
+
+Pull requests are tested and published on both Ubuntu and Windows in GitHub
+Actions.
 
 ## Fork CLI path controls
 
@@ -53,7 +58,9 @@ silently falling back to the live Steam or AppData location.
 
 ```json
 {
-  "minInstallerVersion": "0.90.0",
+  "minInstallerVersion": "0.91.0",
+  "manifestVersion": 2,
+  "deployments": ["gmlPatches"],
   "gmlPatches": [
     {
       "id": "author.mod.patch_name",
@@ -73,7 +80,14 @@ missing patch resources, invalid IDs or paths, already-applied markers, and anch
 match counts other than `expectedMatches`. It validates a mod's complete patch set
 in memory before writing any GML target.
 
-The fork version is intentionally `0.90.0`; setting that minimum version prevents
+Manifest schema 2 also declares active installer mechanisms in a `deployments`
+array. Supported values are `images`, `toml`, `json`, `points`, `mist`,
+`gmlPatches`, `outfits`, `furniture`, and `locations`. Schema 1 mods retain the
+legacy behavior of running every applicable file scanner. The GUI can migrate an
+extracted schema 1 mod by detecting these mechanisms and backing up its manifest;
+pre-0.12 engine mods and undeclared raw GML require manual conversion.
+
+The schema-2 fork release line starts at `0.91.x`; setting a `0.91.0` minimum version prevents
 official MOMI 0.12.x from accepting a patch-only mod it cannot install.
 
 ## Publishing notes

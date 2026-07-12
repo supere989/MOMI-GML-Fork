@@ -12,6 +12,7 @@ public class ModManifest
     public readonly string ManifestVersion;
     public List<ModRequirement> Requirements;
     public List<GmlPatchDefinition> GmlPatches;
+    public List<string> Deployments;
     public readonly string? DownloadUrl;
     public readonly string? UpdateUrl;
 
@@ -24,7 +25,8 @@ public class ModManifest
         List<ModRequirement> requirements, 
         string? downloadUrl, 
         string? updateUrl,
-        List<GmlPatchDefinition>? gmlPatches = null
+        List<GmlPatchDefinition>? gmlPatches = null,
+        List<string>? deployments = null
     ) {
         Name = name;
         Author = author;
@@ -33,6 +35,7 @@ public class ModManifest
         ManifestVersion = manifestVersion;
         Requirements = requirements;
         GmlPatches = gmlPatches ?? [];
+        Deployments = deployments ?? [];
         DownloadUrl = downloadUrl;
         UpdateUrl = updateUrl;
     }
@@ -57,6 +60,10 @@ public class ModManifest
             (json["gmlPatches"] as JArray ?? [])
             .OfType<JObject>()
             .Select(ParseJsonGmlPatch)
+            .ToList(),
+            (json["deployments"] as JArray ?? [])
+            .Select(value => value?.ToString() ?? "")
+            .Where(value => !string.IsNullOrWhiteSpace(value))
             .ToList()
         );
     }
@@ -70,6 +77,7 @@ public class ModManifest
         toml.TryGetValue("manifestVersion", out var manifestVersion);
         toml.TryGetValue("requirements", out var requirementsObject);
         toml.TryGetValue("gmlPatches", out var gmlPatchesObject);
+        toml.TryGetValue("deployments", out var deploymentsObject);
         toml.TryGetValue("download_url", out var downloadUrl);
         toml.TryGetValue("update_url", out var updateUrl);
 
@@ -106,7 +114,8 @@ public class ModManifest
             requirements,
             downloadUrl?.ToString(),
             updateUrl?.ToString(),
-            gmlPatches
+            gmlPatches,
+            GetTomlStrings(deploymentsObject)
         );
     }
 
@@ -155,6 +164,13 @@ public class ModManifest
 
         return [];
     }
+
+    private static List<string> GetTomlStrings(object? value) =>
+        value is IEnumerable<object?> values
+            ? values.Select(item => item?.ToString() ?? "")
+                .Where(item => !string.IsNullOrWhiteSpace(item))
+                .ToList()
+            : [];
 
     private static int ParseExpectedMatches(string? value) =>
         int.TryParse(value, out var expectedMatches) ? expectedMatches : 1;

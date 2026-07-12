@@ -12,7 +12,8 @@ internal enum Pages
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    private readonly Settings _settings = new();
+    private readonly Settings _settings;
+    private readonly bool _persistSettings;
 
     private readonly Dictionary<Pages, PageViewBase> _pages;
 
@@ -20,10 +21,29 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private PageViewBase _currentPage;
 
-    public MainWindowViewModel()
+    public MainWindowViewModel() : this(null, !HasRuntimePathOverrides(), true)
     {
-        _settings.MistriaLocation = MistriaLocator.GetMistriaLocation() ?? "";
-        _settings.ModsLocation = MistriaLocator.GetModsLocation(_settings.MistriaLocation) ?? "";
+    }
+
+    public MainWindowViewModel(Settings settings, bool persistSettings = false)
+        : this(settings, persistSettings, false)
+    {
+    }
+
+    private MainWindowViewModel(Settings? initialSettings, bool persistSettings, bool autoDetect)
+    {
+        _persistSettings = persistSettings;
+        _settings = initialSettings ?? (_persistSettings ? SettingsStore.Load() : new Settings());
+
+        if (autoDetect)
+        {
+            var detectedMistriaLocation = MistriaLocator.GetMistriaLocation() ?? "";
+            if (!_persistSettings || string.IsNullOrWhiteSpace(_settings.MistriaLocation))
+                _settings.MistriaLocation = detectedMistriaLocation;
+
+            if (!_persistSettings || string.IsNullOrWhiteSpace(_settings.ModsLocation))
+                _settings.ModsLocation = MistriaLocator.GetModsLocation(_settings.MistriaLocation) ?? "";
+        }
 
         _pages = new Dictionary<Pages, PageViewBase>
         {
@@ -42,13 +62,24 @@ public partial class MainWindowViewModel : ViewModelBase
 
         _settings.PropertyChanged += (_, _) =>
         {
+            if (_persistSettings)
+                SettingsStore.TrySave(_settings);
+
             if (!_settings.ValidMistriaLocation() || !_settings.ValidModsLocation()) return;
             CurrentPage = _pages[Pages.Modlist];
             StartRestartMonitor();
         };
 
+        if (_persistSettings)
+            SettingsStore.TrySave(_settings);
+
         StartRestartMonitor();
     }
+
+    private static bool HasRuntimePathOverrides() =>
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MOMI_GAME_PATH")) ||
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MOMI_MODS_PATH")) ||
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MOMI_CONFIG_PATH"));
 
     private void StartRestartMonitor()
     {

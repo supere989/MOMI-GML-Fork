@@ -460,6 +460,47 @@ public partial class ModlistPageViewModel : PageViewBase
     private void ReloadModlist() => UpdateModlist(true);
 
     [RelayCommand]
+    private async Task MigrateMod(ModModel model)
+    {
+        var confirmation = await MessageBoxManager.GetMessageBoxStandard(
+            "Migrate Mod Schema",
+            $"Migrate \"{model.Mod.GetName()}\" to manifest schema " +
+            $"{ModDeploymentSchema.CurrentManifestVersion}?\n\n" +
+            "The current manifest will be backed up. Mod content will not be rewritten.",
+            ButtonEnum.YesNo).ShowAsync();
+
+        if (confirmation != ButtonResult.Yes) return;
+
+        var result = ModMigrationService.MigrateToCurrentSchema(model.Mod);
+        await MessageBoxManager.GetMessageBoxStandard(
+            result.Succeeded ? "Migration Complete" : "Migration Not Applied",
+            result.Message + (result.BackupPath is null ? "" : $"\n\nBackup: {result.BackupPath}"),
+            ButtonEnum.Ok).ShowAsync();
+
+        if (result.Succeeded) UpdateModlist(true);
+    }
+
+    [RelayCommand]
+    private async Task SelectModsLocation()
+    {
+        var topLevel = App.TopLevel;
+        if (topLevel is null) return;
+
+        var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Select Mods Folder",
+            AllowMultiple = false
+        });
+
+        if (folders.Count != 1) return;
+        var path = folders[0].TryGetLocalPath();
+        if (path is null) return;
+
+        Exception = "";
+        _settings.ModsLocation = Path.GetFullPath(path);
+    }
+
+    [RelayCommand]
     private void EnableAllMods()
     {
         foreach (var m in Mods) m.Enabled = true;

@@ -57,7 +57,9 @@ public class ModInstaller
 
             // Location pre-pass: merges all mod locations and patches TMX destination_ids
             // before the per-mod loop so that positional LocationIds are globally consistent.
-            new LocationInstaller(_fomLocation, _fileModifier).Install(mods, reportStatus);
+            new LocationInstaller(_fomLocation, _fileModifier).Install(
+                mods.Where(mod => ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Locations)),
+                reportStatus);
 
             foreach (var mod in mods)
             {
@@ -102,47 +104,71 @@ public class ModInstaller
         Action<string, string> reportStatus)
     {
         // 0. Expand momi/ compact definitions into virtual overlay files
-        var generated = new OutfitGenerator().Generate(mod);
-        foreach (var kvp in new FurnitureGenerator().Generate(mod))
-            generated.TryAdd(kvp.Key, kvp.Value);
+        var generated = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Outfits))
+        {
+            foreach (var kvp in new OutfitGenerator().Generate(mod))
+                generated.TryAdd(kvp.Key, kvp.Value);
+        }
+
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Furniture))
+        {
+            foreach (var kvp in new FurnitureGenerator().Generate(mod))
+                generated.TryAdd(kvp.Key, kvp.Value);
+        }
 
         var redirects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        new CompactFurnitureGenerator().Generate(mod, generated, redirects);
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Furniture))
+            new CompactFurnitureGenerator().Generate(mod, generated, redirects);
 
         IMod effectiveMod = generated.Count > 0 || redirects.Count > 0
             ? new GeneratedOverlayMod(mod, generated, redirects)
             : mod;
 
         // 1. Pack images into atlases first so IDs are ready for TOML
-        new ImageInstaller(fileNameUIDMapping, atlasUtils, _fileModifier)
-            .Install(effectiveMod, reportStatus);
+        if (ModDeploymentSchema.UsesAny(mod,
+                ModDeploymentSchema.Images,
+                ModDeploymentSchema.Outfits,
+                ModDeploymentSchema.Furniture))
+            new ImageInstaller(fileNameUIDMapping, atlasUtils, _fileModifier)
+                .Install(effectiveMod, reportStatus);
 
         // 2. Install TOML files (uses IDs populated above)
-        new TOMLInstaller(fileNameUIDMapping, _fileModifier)
-            .Install(effectiveMod, reportStatus);
+        if (ModDeploymentSchema.UsesAny(mod,
+                ModDeploymentSchema.Toml,
+                ModDeploymentSchema.Outfits,
+                ModDeploymentSchema.Furniture))
+            new TOMLInstaller(fileNameUIDMapping, _fileModifier)
+                .Install(effectiveMod, reportStatus);
 
         // 3. Install JSON files
-        new JSONInstaller(fileNameUIDMapping, _fileModifier)
-            .Install(effectiveMod, reportStatus);
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Json))
+            new JSONInstaller(fileNameUIDMapping, _fileModifier)
+                .Install(effectiveMod, reportStatus);
 
         // 4. Install XML files
-        new XMLInstaller(fileNameUIDMapping, _fileModifier)
-            .Install(effectiveMod, reportStatus);
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Points))
+            new XMLInstaller(fileNameUIDMapping, _fileModifier)
+                .Install(effectiveMod, reportStatus);
 
         // 5. Install MIST files (overwrite)
-        new MISTInstaller(fileNameUIDMapping, _fileModifier)
-            .Install(effectiveMod, reportStatus);
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Mist))
+            new MISTInstaller(fileNameUIDMapping, _fileModifier)
+                .Install(effectiveMod, reportStatus);
 
         // 6. Apply manifest-declared, anchor-validated GML source patches
-        new GMLPatchInstaller(fileNameUIDMapping, _fileModifier)
-            .Install(effectiveMod, reportStatus);
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.GmlPatches))
+            new GMLPatchInstaller(fileNameUIDMapping, _fileModifier)
+                .Install(effectiveMod, reportStatus);
 
         // 7. Generate data-layer content from momi/ definitions (fiddle, outlines, asset_parts)
-        new OutfitInstaller(fileNameUIDMapping, _fileModifier)
-            .Install(mod, reportStatus);
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Outfits))
+            new OutfitInstaller(fileNameUIDMapping, _fileModifier)
+                .Install(mod, reportStatus);
         
-        new FurnitureInstaller(fileNameUIDMapping, _fileModifier)
-            .Install(mod, reportStatus);
+        if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Furniture))
+            new FurnitureInstaller(fileNameUIDMapping, _fileModifier)
+                .Install(mod, reportStatus);
     }
 
     private bool IsFreshInstall() {

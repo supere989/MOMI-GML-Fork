@@ -9,7 +9,7 @@ using Tomlyn.Model;
 
 namespace Garethp.ModsOfMistriaInstallerLib.ModTypes;
 
-public class ZipMod() : IMod
+public class ZipMod() : IMod, IDisposable
 {
     private string _name = "";
 
@@ -26,6 +26,7 @@ public class ZipMod() : IMod
     private ZipArchive? _zipFile;
 
     private string _basePath = "";
+    private string _location = "";
     
     private bool _isInstalled = false;
 
@@ -33,11 +34,13 @@ public class ZipMod() : IMod
 
     private List<GmlPatchDefinition> _gmlPatches = [];
 
+    private List<string> _deployments = [];
+
     private string? _updateUrl;
 
     private string? _downloadUrl;
 
-    public ZipMod(ZipArchive zipFile, string basePath) : this()
+    public ZipMod(ZipArchive zipFile, string basePath, string location = "") : this()
     {
         var manifestFile = zipFile.GetEntry(basePath + "manifest.json") ?? zipFile.GetEntry(basePath + "manifest.toml");
         if (manifestFile is null) return;
@@ -59,11 +62,13 @@ public class ZipMod() : IMod
         _manifestVersion = manifest.ManifestVersion;
         _requirements = manifest.Requirements;
         _gmlPatches = manifest.GmlPatches;
+        _deployments = manifest.Deployments;
         _downloadUrl = manifest.DownloadUrl;
         _updateUrl = manifest.UpdateUrl;
         
         _zipFile = zipFile;
         _basePath = basePath;
+        _location = location;
     }
 
     private string readEntry(ZipArchive? zipFile, string entryName)
@@ -94,7 +99,7 @@ public class ZipMod() : IMod
 
         var internalLocation = manifestFiles.First().FullName.Replace("manifest.json", "").Replace("manifest.toml", "");
 
-        return new ZipMod(zipFile, internalLocation);
+        return new ZipMod(zipFile, internalLocation, ZipPath);
     }
 
     public string GetAuthor() => _author;
@@ -103,7 +108,7 @@ public class ZipMod() : IMod
 
     public string GetVersion() => _version;
 
-    public string GetLocation() => "";
+    public string GetLocation() => _location;
 
     public string GetMinimumInstallerVersion() => _minimumInstallerVersion;
 
@@ -142,6 +147,9 @@ public class ZipMod() : IMod
             _validation.Errors.Add(new ValidationMessage(this, Path.Combine(GetLocation(), "manifest.json"),
                 Resources.CoreManifestHasNoVersion));
         }
+
+        foreach (var error in ModDeploymentSchema.Validate(this))
+            _validation.Errors.Add(new ValidationMessage(this, "manifest.json", error));
         
         try
         {
@@ -229,6 +237,10 @@ public class ZipMod() : IMod
 
     public List<GmlPatchDefinition> GetGmlPatches() => _gmlPatches;
 
+    public List<string> GetDeployments() => _deployments;
+
     public string? GetUpdateUrl()   => _updateUrl;
     public string? GetDownloadUrl() => _downloadUrl;
+
+    public void Dispose() => _zipFile?.Dispose();
 }
