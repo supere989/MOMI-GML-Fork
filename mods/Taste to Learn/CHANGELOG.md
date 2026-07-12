@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 - 2026-07-12
+
+- Make MOMI GML Fork 0.91.0 the only supported deployment mechanism.
+- Retire the separate script-based package in favor of this declarative schema-2 layout.
+
 ## 1.0.2 - 2026-07-11
 
 - Declare the schema-2 `gmlPatches` deployment mechanism for MOMI GML Fork 0.91.0.

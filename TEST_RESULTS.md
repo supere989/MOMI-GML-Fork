@@ -2,7 +2,7 @@
 
 ## Current native Linux validation
 
-Validated 2026-07-11 against Fields of Mistria 0.16.3 and Taste to Learn 1.0.2.
+Validated 2026-07-12 against Fields of Mistria 0.16.3 and the script-free Taste to Learn 1.1.0 package.
 
 - The exact confirmed-consumption anchor matched once in the vanilla archive.
 - The fork installed exactly one marked Taste to Learn block.
