@@ -56,7 +56,11 @@ Invoke-Dotnet -Arguments @(
 
 if ($Package) {
     $ReleaseDirectory = Join-Path $Root "release"
-    $Archive = Join-Path $ReleaseDirectory "MOMI-GML-Fork-$Runtime.zip"
+    $Version = (& $DotnetCommand msbuild $GuiProject -nologo -verbosity:quiet -getProperty:Version).Trim()
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to read the release version from $GuiProject"
+    }
+    $Archive = Join-Path $ReleaseDirectory "MOMI-GML-Fork-$Version-$Runtime.zip"
     New-Item $ReleaseDirectory -ItemType Directory -Force | Out-Null
     if (Test-Path $Archive) {
         Remove-Item $Archive -Force

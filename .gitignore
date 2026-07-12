@@ -15,7 +15,7 @@ packages/*
 **/obj/
 
 # Downloaded upstream archive (provenance and checksum are documented)
-momi-v0.12.6-source.zip
+momi-v*-source.zip
 
 # IDE and user-specific files
 .vs/

@@ -71,6 +71,8 @@ public class ModInstaller
                 modTimer.Stop();
                 reportStatus($"Finished {mod.GetName()}", modTimer.Elapsed.ToString());
             }
+
+            atlasUtils.Flush();
         }
         catch
         {
@@ -169,6 +171,8 @@ public class ModInstaller
         if (ModDeploymentSchema.Uses(mod, ModDeploymentSchema.Furniture))
             new FurnitureInstaller(fileNameUIDMapping, _fileModifier)
                 .Install(mod, reportStatus);
+
+        atlasUtils.SemiFlush();
     }
 
     private bool IsFreshInstall() {

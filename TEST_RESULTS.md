@@ -4,6 +4,8 @@
 
 Validated 2026-07-12 against Fields of Mistria 0.16.3 and the script-free Taste to Learn 1.1.0 package.
 
+The 1.0.0 release is based on official MOMI v0.13.0 and retains its atlas-cache performance update.
+
 - The exact confirmed-consumption anchor matched once in the vanilla archive.
 - The fork installed exactly one marked Taste to Learn block.
 - A deliberate bad runtime-test anchor caused a nonzero exit and restored the
@@ -26,13 +28,14 @@ Validated 2026-07-11 on Windows x64 against Fields of Mistria 0.16.2.
   settings persistence, and schema-migration visibility coverage.
 - NuGet vulnerability audit: 0 reported direct or transitive vulnerabilities.
 - GUI publish startup smoke test: passed.
-- CLI `--version`: `MOMI GML Fork 0.91.0-gmlfork (file version 0.91.0.0)`.
+- CLI `--version`: `MOMI GML Fork 1.0.0-gmlfork (file version 1.0.0.0)`.
 - A benign local RAR was opened and enumerated successfully through the upgraded
   SharpCompress API.
 
 ## Isolated installer validation
 
 - Taste to Learn installed into `sandbox/game/assets.zip` with exit code 0.
+- The 1.0.0 CLI installed Taste to Learn 1.1.0 by Kalypso706 with exactly one GML patch marker.
 - A second install also passed, confirming repeatable reset-and-reapply behavior.
 - The installed target contains exactly one begin marker, one end marker, one item
   acquisition call, and one recipe-unlock call.

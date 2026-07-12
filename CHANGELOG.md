@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-gmlfork
+
+- Updated the embedded official MOMI base from v0.12.6 to v0.13.0.
+- Adopted upstream's retained-atlas performance improvements for large mod lists.
+- Stabilized declarative GML patches, schema-2 deployment declarations, and legacy migration as the 1.0 release line.
+- Bundled the script-free Taste to Learn 1.1.0 package.
+- Published framework-dependent Windows and Linux builds that require the .NET 8 Desktop Runtime.
+
 ## 0.91.0-gmlfork
 
 - Added manifest schema 2 with explicit deployment mechanism declarations.

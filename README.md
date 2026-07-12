@@ -1,7 +1,7 @@
 # MOMI GML Fork
 
 Experimental, independently testable fork of Mods of Mistria Installer (MOMI).
-It is based on upstream MOMI v0.12.6 and adds manifest-declared, anchor-validated
+It is based on upstream MOMI v0.13.0 and adds manifest-declared, anchor-validated
 GML source patches for mods such as **Taste to Learn**.
 
 ## Important isolation rule
@@ -15,7 +15,7 @@ pin all writable locations to this folder:
 
 They do not select the Steam installation or the normal Fields of Mistria AppData
 directory. The unmodified upstream source and source archive are retained under
-`upstream` and at `momi-v0.12.6-source.zip`.
+`upstream` and at `momi-v0.13.0-source.zip`.
 
 ## Build and test
 
@@ -87,7 +87,7 @@ legacy behavior of running every applicable file scanner. The GUI can migrate an
 extracted schema 1 mod by detecting these mechanisms and backing up its manifest;
 pre-0.12 engine mods and undeclared raw GML require manual conversion.
 
-The schema-2 fork release line starts at `0.91.x`; setting a `0.91.0` minimum version prevents
+The stable fork release line starts at `1.0.x`; schema-2 support first appeared in `0.91.0`, so that minimum version prevents
 official MOMI 0.12.x from accepting a patch-only mod it cannot install.
 
 ## Publishing notes

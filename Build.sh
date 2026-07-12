@@ -86,7 +86,8 @@ dotnet publish "$CLI_PROJECT" -c "$CONFIGURATION" -r "$RUNTIME" \
 
 if ((PACKAGE == 1)); then
     mkdir -p "$ROOT/release"
-    ARCHIVE="$ROOT/release/MOMI-GML-Fork-$RUNTIME.tar.gz"
+    VERSION="$(dotnet msbuild "$GUI_PROJECT" -nologo -verbosity:quiet -getProperty:Version)"
+    ARCHIVE="$ROOT/release/MOMI-GML-Fork-$VERSION-$RUNTIME.tar.gz"
     tar -C "$ROOT/dist" -czf "$ARCHIVE" "$RUNTIME"
     echo "Created $ARCHIVE"
 fi

@@ -2,10 +2,10 @@
 
 - Project: Mods of Mistria Installer (MOMI)
 - Repository: https://github.com/Garethp/Mods-of-Mistria-Installer
-- Base release: v0.12.6
-- Base commit: `965e52a05083cff6e5d6b8a2239c400947bef154`
-- Downloaded source archive: `momi-v0.12.6-source.zip`
-- Source archive SHA-256: `26E3FEE97D3146CF8A27C856AE00A0BF9D21C360B2E3EF1C13536275BE2C9CA9`
+- Base release: v0.13.0
+- Base commit: `143e47d3fd73032650b6d4dfe555761df0af1b1c`
+- Downloaded source archive: `momi-v0.13.0-source.zip`
+- Source archive SHA-256: `E83E82BFC321ECB9C76AD6AE9F433026847CA8BEF604C2C244756DB4620358E6`
 - License: GNU GPL; see `upstream/LICENCE.txt`
 
-Local fork version: `0.91.0-gmlfork`.
+Local fork version: `1.0.0-gmlfork`.
