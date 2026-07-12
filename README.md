@@ -2,7 +2,7 @@
 
 Experimental, independently testable fork of Mods of Mistria Installer (MOMI).
 It is based on upstream MOMI v0.13.0 and adds manifest-declared, anchor-validated
-GML source patches for mods such as **Taste to Learn**.
+GML source patches for behavior mods.
 
 ## Important isolation rule
 
@@ -20,13 +20,14 @@ directory. The unmodified upstream source and source archive are retained under
 ## Build and test
 
 1. On Windows, run `Build.cmd`. On Linux, run `./Build.sh`.
-2. Put fork-compatible mods in `sandbox/mods` (Taste to Learn is copied there by
-   the build/setup workflow).
+2. Put any fork-compatible test mods in `sandbox/mods`.
 3. Run `Run-Sandbox-GUI.cmd`, or use `Run-Sandbox-CLI.cmd` for a repeatable test.
 4. Use `Reset-Sandbox.cmd` whenever you want to restore the sandbox archive to its
    vanilla baseline.
 
 Build output is separated by runtime under `dist/win-x64` or `dist/linux-x64`.
+The `--package` option copies only the GUI executable to `release/`; public
+releases do not wrap the application in an additional directory/archive layout.
 The applications are deliberately named `MOMI-GML-Fork` and
 `MOMI-GML-Fork-cli` (with `.exe` on Windows), and the GUI title says
 **Experimental**, so they are visibly distinct from official MOMI.

@@ -18,8 +18,10 @@ jobs:
         include:
           - os: ubuntu-latest
             runtime: linux-x64
+            executable: dist/linux-x64/gui/MOMI-GML-Fork-linux
           - os: windows-latest
             runtime: win-x64
+            executable: dist/win-x64/gui/MOMI-GML-Fork.exe
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -43,5 +45,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MOMI-GML-Fork-${{ matrix.runtime }}
-          path: dist/${{ matrix.runtime }}/
+          path: ${{ matrix.executable }}
           if-no-files-found: error
