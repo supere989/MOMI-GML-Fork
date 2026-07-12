@@ -1,4 +1,4 @@
-# MOMI GML Fork
+# MOMI GML EDITION
 
 Experimental, independently testable fork of Mods of Mistria Installer (MOMI).
 It is based on upstream MOMI v0.13.0 and adds manifest-declared, anchor-validated
