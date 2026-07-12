@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2-gml
+
+- Published Linux as a self-contained executable so launching a downloaded file
+  does not depend on a globally discoverable .NET runtime.
+
 ## 1.1.1-gml
 
 - Displayed the application version in the window title and a persistent lower-left footer.

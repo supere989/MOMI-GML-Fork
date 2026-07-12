@@ -18,12 +18,13 @@ Validated 2026-07-12 against official MOMI v0.13.0 and .NET 8.
 
 ## Cross-platform builds
 
-- Linux x64 GUI and CLI publish: passed.
+- Linux x64 self-contained GUI and CLI publish: passed, including launch without
+  `DOTNET_ROOT` or a system-wide .NET runtime.
 - Windows x64 GUI and CLI publish: passed by cross-build; GitHub Actions validation
   is configured for the renamed artifacts.
 - macOS ARM64 and x64 self-contained `.app` bundle publish: passed by cross-build;
   runtime behavior remains community-tested.
-- CLI `--version`: `MOMI - GML Edition 1.1.1-gml (file version 1.1.1.0)`.
+- CLI `--version`: `MOMI - GML Edition 1.1.2-gml (file version 1.1.2.0)`.
 - Public release packaging exposes a directly runnable GUI executable on Windows
   and Linux and a zipped `.app` bundle on macOS; development CLI output remains in
   the build workspace.

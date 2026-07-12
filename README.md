@@ -41,11 +41,11 @@ enables them in the active profile, refreshes **Manage Mods**, and installs the
 complete enabled profile into the configured game archive. Existing packages are
 never silently overwritten; remove the managed copy before importing a replacement.
 
-Building requires the .NET 8 SDK. Windows and Linux applications remain
-framework-dependent and use the installed .NET 8 Desktop Runtime. Keeping the
-runtime outside those unsigned executables avoids an extract-all packaging pattern
-that Windows Defender's behavior heuristic can flag. macOS packages are
-self-contained because a matching .NET installation cannot be assumed.
+Building requires the .NET 8 SDK. Linux and macOS packages are self-contained so
+downloaded applications do not depend on a globally discoverable .NET runtime.
+Windows remains framework-dependent and uses the installed .NET 8 Desktop Runtime;
+keeping the runtime outside that unsigned executable avoids an extract-all packaging
+pattern that Windows Defender's behavior heuristic can flag.
 
 Pull requests are tested and published on Ubuntu, Windows, and macOS in GitHub
 Actions.
