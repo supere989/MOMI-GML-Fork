@@ -8,4 +8,9 @@ public static class DesignData
     public static readonly ModlistPageViewModel ModlistPageViewModel = new(new Settings(MistriaLocator.GetMistriaLocation(), MistriaLocator.GetModsLocation(MistriaLocator.GetMistriaLocation())));
 
     public static readonly GettingStartedPageViewModel GettingStartedPage = new (new Settings());
+
+    public static readonly ImportModsPageViewModel ImportModsPageViewModel = new(
+        new Settings(),
+        new ModlistPageViewModel(new Settings()),
+        () => { });
 }

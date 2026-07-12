@@ -63,6 +63,21 @@ public class ProfileManager
     public void SaveCurrentProfile(List<string> enabledMods, List<string> loadOrder) =>
         SaveProfile(CurrentProfileName, enabledMods, loadOrder);
 
+    public void EnableModsInCurrentProfile(IEnumerable<string> modIds)
+    {
+        var (enabledMods, loadOrder) = GetCurrentProfile();
+        var enabledSet = enabledMods.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var loadOrderSet = loadOrder.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var id in modIds.Where(id => !string.IsNullOrWhiteSpace(id)))
+        {
+            if (enabledSet.Add(id)) enabledMods.Add(id);
+            if (loadOrderSet.Add(id)) loadOrder.Add(id);
+        }
+
+        SaveCurrentProfile(enabledMods, loadOrder);
+    }
+
     public void SwitchProfile(string name)
     {
         EnsureProfileExists(name);

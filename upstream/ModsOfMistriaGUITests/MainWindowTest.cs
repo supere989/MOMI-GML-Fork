@@ -11,7 +11,7 @@ namespace ModsOfMistriaGUITests;
 public class Tests
 {
     [AvaloniaTest]
-    public void Should_Type_Text_Into_TextBox()
+    public void MainWindowShowsVersionAndNavigation()
     {
         var mainViewModel = new MainWindowViewModel(new Settings());
 
@@ -21,7 +21,14 @@ public class Tests
         // Open window:
         window.Show();
 
-        Assert.AreEqual("MOMI GML Fork (Experimental)", window.Title);
+        var footer = window.FindControl<TextBlock>("VersionFooterText");
+        var manageButton = window.FindControl<Button>("ManageModsNavigationButton");
+        var importButton = window.FindControl<Button>("ImportModsNavigationButton");
+
+        Assert.That(window.Title, Is.EqualTo(ApplicationInfo.WindowTitle));
+        Assert.That(footer?.Text, Is.EqualTo(ApplicationInfo.VersionLabel));
+        Assert.That(manageButton?.Command, Is.SameAs(mainViewModel.ShowModlistCommand));
+        Assert.That(importButton?.Command, Is.SameAs(mainViewModel.ShowImportModsCommand));
     }
 
     [AvaloniaTest]
@@ -34,5 +41,20 @@ public class Tests
 
         Assert.That(button, Is.Not.Null);
         Assert.That(button!.Command, Is.SameAs(viewModel.SelectModsLocationCommand));
+    }
+
+    [AvaloniaTest]
+    public void ImportPageExposesPackageSelectionAndDeployment()
+    {
+        var settings = new Settings();
+        var modlistViewModel = new ModlistPageViewModel(settings);
+        var viewModel = new ImportModsPageViewModel(settings, modlistViewModel, () => { });
+        var view = new ImportModsPageView { DataContext = viewModel };
+
+        var browseButton = view.FindControl<Button>("BrowseModZipsButton");
+        var deployButton = view.FindControl<Button>("DeploySelectedModsButton");
+
+        Assert.That(browseButton?.Command, Is.SameAs(viewModel.BrowseZipFilesCommand));
+        Assert.That(deployButton?.Command, Is.SameAs(viewModel.DeploySelectedCommand));
     }
 }

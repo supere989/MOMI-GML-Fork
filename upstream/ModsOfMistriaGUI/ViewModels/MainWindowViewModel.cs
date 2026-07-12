@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Garethp.ModsOfMistriaGUI.Models;
 using Garethp.ModsOfMistriaInstallerLib;
 
@@ -7,7 +8,8 @@ namespace Garethp.ModsOfMistriaGUI.ViewModels;
 internal enum Pages
 {
     GettingStarted,
-    Modlist
+    Modlist,
+    ImportMods
 }
 
 public partial class MainWindowViewModel : ViewModelBase
@@ -16,6 +18,12 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly bool _persistSettings;
 
     private readonly Dictionary<Pages, PageViewBase> _pages;
+
+    public string WindowTitle => ApplicationInfo.WindowTitle;
+
+    public string VersionText => ApplicationInfo.VersionLabel;
+
+    public bool CanNavigate => _settings.ValidMistriaLocation() && _settings.ValidModsLocation();
 
     private GameRestartMonitor? _restartMonitor;
 
@@ -45,11 +53,14 @@ public partial class MainWindowViewModel : ViewModelBase
                 _settings.ModsLocation = MistriaLocator.GetModsLocation(_settings.MistriaLocation) ?? "";
         }
 
-        _pages = new Dictionary<Pages, PageViewBase>
-        {
-            { Pages.GettingStarted , new GettingStartedPageViewModel(_settings) },
-            { Pages.Modlist, new ModlistPageViewModel(_settings) }
-        };
+        _pages = new Dictionary<Pages, PageViewBase>();
+        var modlistPage = new ModlistPageViewModel(_settings);
+        _pages.Add(Pages.GettingStarted, new GettingStartedPageViewModel(_settings));
+        _pages.Add(Pages.Modlist, modlistPage);
+        _pages.Add(Pages.ImportMods, new ImportModsPageViewModel(
+            _settings,
+            modlistPage,
+            () => CurrentPage = _pages[Pages.Modlist]));
 
         if (!_settings.ValidMistriaLocation() || !_settings.ValidModsLocation())
         {
@@ -62,6 +73,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         _settings.PropertyChanged += (_, _) =>
         {
+            OnPropertyChanged(nameof(CanNavigate));
             if (_persistSettings)
                 SettingsStore.TrySave(_settings);
 
@@ -80,6 +92,20 @@ public partial class MainWindowViewModel : ViewModelBase
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MOMI_GAME_PATH")) ||
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MOMI_MODS_PATH")) ||
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MOMI_CONFIG_PATH"));
+
+    [RelayCommand]
+    private void ShowModlist()
+    {
+        if (!CanNavigate) return;
+        CurrentPage = _pages[Pages.Modlist];
+    }
+
+    [RelayCommand]
+    private void ShowImportMods()
+    {
+        if (!CanNavigate) return;
+        CurrentPage = _pages[Pages.ImportMods];
+    }
 
     private void StartRestartMonitor()
     {

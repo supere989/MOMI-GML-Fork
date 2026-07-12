@@ -4,21 +4,23 @@ Validated 2026-07-12 against official MOMI v0.13.0 and .NET 8.
 
 ## Automated validation
 
-- Installer-library tests: 86 passed, 0 failed.
-- Avalonia headless GUI tests: 6 passed, 0 failed.
+- Installer-library tests: 91 passed, 0 failed.
+- Avalonia headless GUI tests: 7 passed, 0 failed.
 - GML patch coverage includes supported operations, exact match counts, path safety,
   duplicate IDs and markers, missing resources, newline preservation, and atomic
   multi-target validation.
 - Schema coverage includes explicit schema-2 deployments, legacy schema-1 behavior,
   extracted-mod migration, ZIP migration, and migration backups.
 - Settings coverage includes persistent game/mods paths and environment overrides.
+- Import coverage includes ZIP validation, duplicate-ID conflicts, active-profile
+  enablement, and title/footer/navigation bindings.
 - NuGet vulnerability audit reports no direct or transitive package vulnerabilities.
 
 ## Cross-platform builds
 
 - Linux x64 GUI and CLI publish: passed.
 - Windows x64 GUI and CLI publish: passed in GitHub Actions.
-- CLI `--version`: `MOMI GML Fork 1.0.1-gmlfork (file version 1.0.1.0)`.
+- CLI `--version`: `MOMI GML Fork 1.1.1-gmlfork (file version 1.1.1.0)`.
 - Public release packaging exposes only the directly runnable GUI executable for
   each operating system; development CLI output remains in the build workspace.
 
