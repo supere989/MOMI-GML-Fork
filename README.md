@@ -50,6 +50,11 @@ self-contained because a matching .NET installation cannot be assumed.
 Pull requests are tested and published on Ubuntu, Windows, and macOS in GitHub
 Actions.
 
+Pushing a version tag such as `v1.1.1` runs the release workflow. The tag must
+match the `<Version>` value in the GUI project. After all four platform builds
+pass, GitHub publishes the Windows executable, Linux executable, Apple Silicon
+ZIP, and Intel Mac ZIP to a release with generated notes.
+
 ## Best-effort macOS support
 
 Fields of Mistria does not currently ship a native macOS build. The macOS MOMI
