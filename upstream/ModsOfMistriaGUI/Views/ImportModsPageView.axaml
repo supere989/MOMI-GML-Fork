@@ -26,22 +26,25 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto">
             <StackPanel>
                 <TextBlock Text="Detected Available" FontSize="17" FontWeight="SemiBold" />
-                <TextBlock Text="MOMI packages found in Downloads, Desktop, Documents, or the game folder."
+                <TextBlock Text="Optional local scan of Downloads, Desktop, Documents, and the game folder."
                            Foreground="Gray" FontSize="12" />
             </StackPanel>
-            <Button Grid.Column="1" x:Name="DetectAvailableModsButton"
-                    Content="Scan Again" Command="{Binding DetectAvailableModsCommand}"
-                    IsEnabled="{Binding !IsDetecting}" />
+            <ToggleSwitch Grid.Column="1" x:Name="ModDiscoveryToggle" Margin="8 0"
+                          IsChecked="{Binding ModDiscoveryEnabled}"
+                          OnContent="Detection On" OffContent="Detection Off"
+                          ToolTip.Tip="Allow MOMI to scan common folders for compatible mod ZIPs" />
+            <Button Grid.Column="2" x:Name="DetectAvailableModsButton"
+                    Content="Scan Now" Command="{Binding DetectAvailableModsCommand}" />
         </Grid>
 
         <Border Grid.Row="3" BorderBrush="#40000000" BorderThickness="1" CornerRadius="6" Padding="8">
             <Grid>
                 <TextBlock IsVisible="{Binding !DetectedPackages.Count}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Text="No available mod packages detected." Foreground="Gray" />
+                           Text="{Binding DetectionEmptyText}" Foreground="Gray" />
                 <ListBox ItemsSource="{Binding DetectedPackages}" Background="Transparent" BorderThickness="0">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="models:ModImportItem">

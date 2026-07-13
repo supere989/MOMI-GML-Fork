@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1-gml
+
+- Made common-folder mod detection disabled by default and persisted as an explicit user preference.
+- Added a one-time first-launch prompt that explains the local, read-only scan before offering to enable it.
+- Added a Detection On/Off switch to Import Mods so the choice can be changed later.
+- Prevented disabled detection from scanning or retaining previously detected package results.
+
 ## 1.2.0-gml
 
 - Added bounded discovery of MOMI-compatible ZIP packages in common download,

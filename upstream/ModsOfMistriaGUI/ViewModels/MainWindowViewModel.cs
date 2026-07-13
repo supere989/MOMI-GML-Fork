@@ -2,6 +2,8 @@
 using CommunityToolkit.Mvvm.Input;
 using Garethp.ModsOfMistriaGUI.Models;
 using Garethp.ModsOfMistriaInstallerLib;
+using MsBox.Avalonia;
+using MsBox.Avalonia.Enums;
 
 namespace Garethp.ModsOfMistriaGUI.ViewModels;
 
@@ -76,13 +78,19 @@ public partial class MainWindowViewModel : ViewModelBase
             CurrentPage = _pages[Pages.Modlist];
         }
 
-        _settings.PropertyChanged += (_, _) =>
+        _settings.PropertyChanged += (_, args) =>
         {
-            MistriaLocator.GameConfigLocationOverride = _settings.ConfigLocation;
-            OnPropertyChanged(nameof(CanNavigate));
             if (_persistSettings)
                 SettingsStore.TrySave(_settings);
 
+            var pathChanged = args.PropertyName is
+                nameof(Settings.MistriaLocation) or
+                nameof(Settings.ModsLocation) or
+                nameof(Settings.ConfigLocation);
+            if (!pathChanged) return;
+
+            MistriaLocator.GameConfigLocationOverride = _settings.ConfigLocation;
+            OnPropertyChanged(nameof(CanNavigate));
             if (!_settings.ValidMistriaLocation() || !_settings.ValidModsLocation()) return;
             CurrentPage = _pages[Pages.Modlist];
             StartRestartMonitor();
@@ -99,6 +107,31 @@ public partial class MainWindowViewModel : ViewModelBase
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MOMI_MODS_PATH")) ||
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MOMI_CONFIG_PATH"));
 
+    public async Task OfferModDiscoveryConsentAsync()
+    {
+        if (!_persistSettings) return;
+
+        if (_settings.ModDiscoveryEnabled)
+        {
+            if (!_settings.ModDiscoveryPromptShown)
+                _settings.ModDiscoveryPromptShown = true;
+            return;
+        }
+
+        if (!ModDiscoveryConsent.ShouldPrompt(_settings)) return;
+
+        var result = await MessageBoxManager.GetMessageBoxStandard(
+            "Enable Local Mod Detection?",
+            "MOMI can look for compatible mod ZIP files in Downloads, Desktop, Documents, " +
+            "and the configured game folder. The scan checks only those folders and one child level.\n\n" +
+            "Detection is local and read-only. Nothing is copied or installed until you select a package " +
+            "and click Install Selected. Detection is off by default and can be changed later in Import Mods.\n\n" +
+            "Enable local mod detection?",
+            ButtonEnum.YesNo).ShowAsync();
+
+        ModDiscoveryConsent.RecordChoice(_settings, result == ButtonResult.Yes);
+    }
+
     [RelayCommand]
     private void ShowModlist()
     {
@@ -112,7 +145,8 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!CanNavigate) return;
         var importPage = (ImportModsPageViewModel)_pages[Pages.ImportMods];
         CurrentPage = importPage;
-        _ = importPage.DetectAvailableModsAsync();
+        if (_settings.ModDiscoveryEnabled)
+            _ = importPage.DetectAvailableModsAsync();
     }
 
     private void StartRestartMonitor()

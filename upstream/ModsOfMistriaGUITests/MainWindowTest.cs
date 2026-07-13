@@ -57,11 +57,45 @@ public class Tests
 
         var browseButton = view.FindControl<Button>("BrowseModZipsButton");
         var detectButton = view.FindControl<Button>("DetectAvailableModsButton");
+        var detectionToggle = view.FindControl<ToggleSwitch>("ModDiscoveryToggle");
         var installButton = view.FindControl<Button>("InstallSelectedModsButton");
 
         Assert.That(browseButton?.Command, Is.SameAs(viewModel.BrowseZipFilesCommand));
         Assert.That(detectButton?.Command, Is.SameAs(viewModel.DetectAvailableModsCommand));
+        Assert.That(detectionToggle, Is.Not.Null);
+        Assert.That(viewModel.ModDiscoveryEnabled, Is.False);
+        Assert.That(viewModel.DetectAvailableModsCommand.CanExecute(null), Is.False);
         Assert.That(installButton?.Command, Is.SameAs(viewModel.InstallSelectedCommand));
+    }
+
+    [AvaloniaTest]
+    public async Task DetectionTogglePersistsConsentAndControlsScanning()
+    {
+        var settings = new Settings();
+        var modlistViewModel = new ModlistPageViewModel(settings);
+        var viewModel = new ImportModsPageViewModel(settings, modlistViewModel, () => { });
+
+        await viewModel.DetectAvailableModsAsync();
+        Assert.That(viewModel.Status, Does.Contain("detection is off"));
+
+        viewModel.ModDiscoveryEnabled = true;
+        Assert.Multiple(() =>
+        {
+            Assert.That(settings.ModDiscoveryEnabled, Is.True);
+            Assert.That(settings.ModDiscoveryPromptShown, Is.True);
+            Assert.That(viewModel.DetectAvailableModsCommand.CanExecute(null), Is.True);
+        });
+
+        viewModel.DetectedPackages.Add(new ModImportItem(new(
+            "/tmp/example.zip", "example.zip", "tests.example", "Example", "Tests", "1.0.0")));
+        viewModel.ModDiscoveryEnabled = false;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(viewModel.DetectedPackages, Is.Empty);
+            Assert.That(viewModel.DetectAvailableModsCommand.CanExecute(null), Is.False);
+            Assert.That(viewModel.DetectionEmptyText, Is.EqualTo("Local mod detection is off."));
+        });
     }
 
     [AvaloniaTest]

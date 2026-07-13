@@ -35,10 +35,13 @@ The applications are deliberately named `MOMI-GML-Edition` and
 `MOMI-GML-Edition-cli` (with `.exe` on Windows), and the GUI title says
 **Experimental**, so they are visibly distinct from official MOMI.
 
-Use the GUI's **Import Mods** pane to install compatible ZIP packages. MOMI scans
-Downloads, Desktop, Documents, and the configured game folder and lists validated,
-unmanaged packages under **Detected Available**; **Browse ZIPs** remains available
-for other locations. **Install Selected** copies checked packages into the configured
+Use the GUI's **Import Mods** pane to install compatible ZIP packages. Optional
+local detection is off by default and explained in a one-time first-launch prompt.
+When enabled, MOMI scans Downloads, Desktop, Documents, and the configured game
+folder and lists validated, unmanaged packages under **Detected Available**. The
+scan is read-only and checks only those folders and one child level; nothing is
+copied until installation. **Browse ZIPs** remains available when detection is off.
+**Install Selected** copies checked packages into the configured
 mods folder, enables them in the active profile, refreshes **Manage Mods**, and
 installs the complete enabled profile into the configured game archive. Existing
 packages are never silently overwritten; remove the managed copy before importing
