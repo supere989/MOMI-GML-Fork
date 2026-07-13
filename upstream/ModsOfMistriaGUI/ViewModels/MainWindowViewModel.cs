@@ -110,7 +110,9 @@ public partial class MainWindowViewModel : ViewModelBase
     private void ShowImportMods()
     {
         if (!CanNavigate) return;
-        CurrentPage = _pages[Pages.ImportMods];
+        var importPage = (ImportModsPageViewModel)_pages[Pages.ImportMods];
+        CurrentPage = importPage;
+        _ = importPage.DetectAvailableModsAsync();
     }
 
     private void StartRestartMonitor()

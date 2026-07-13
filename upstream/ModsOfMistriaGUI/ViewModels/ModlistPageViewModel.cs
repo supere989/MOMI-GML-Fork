@@ -569,6 +569,36 @@ public partial class ModlistPageViewModel : PageViewBase
     }
 
     [RelayCommand]
+    private void SelectAllMods()
+    {
+        foreach (var mod in Mods) mod.IsSelected = true;
+    }
+
+    [RelayCommand]
+    private void ClearModSelection()
+    {
+        foreach (var mod in Mods) mod.IsSelected = false;
+    }
+
+    [RelayCommand]
+    private void EnableSelectedMods()
+    {
+        foreach (var mod in Mods.Where(mod => mod.IsSelected && !mod.InError)) mod.Enabled = true;
+        if (!Mods.Any(mod => mod.IsSelected && !mod.InError)) return;
+        _isDirty = true;
+        InstallModsCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
+    private void DisableSelectedMods()
+    {
+        foreach (var mod in Mods.Where(mod => mod.IsSelected)) mod.Enabled = false;
+        if (!Mods.Any(mod => mod.IsSelected)) return;
+        _isDirty = true;
+        InstallModsCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
     private void EnableAllMods()
     {
         foreach (var m in Mods) m.Enabled = true;

@@ -4,6 +4,7 @@ using Garethp.ModsOfMistriaGUI;
 using Garethp.ModsOfMistriaGUI.ViewModels;
 using Garethp.ModsOfMistriaGUI.Views;
 using Garethp.ModsOfMistriaGUI.Models;
+using Garethp.ModsOfMistriaGUI.Controls;
 using Avalonia.Controls;
 
 namespace ModsOfMistriaGUITests;
@@ -55,9 +56,29 @@ public class Tests
         var view = new ImportModsPageView { DataContext = viewModel };
 
         var browseButton = view.FindControl<Button>("BrowseModZipsButton");
-        var deployButton = view.FindControl<Button>("DeploySelectedModsButton");
+        var detectButton = view.FindControl<Button>("DetectAvailableModsButton");
+        var installButton = view.FindControl<Button>("InstallSelectedModsButton");
 
         Assert.That(browseButton?.Command, Is.SameAs(viewModel.BrowseZipFilesCommand));
-        Assert.That(deployButton?.Command, Is.SameAs(viewModel.DeploySelectedCommand));
+        Assert.That(detectButton?.Command, Is.SameAs(viewModel.DetectAvailableModsCommand));
+        Assert.That(installButton?.Command, Is.SameAs(viewModel.InstallSelectedCommand));
+    }
+
+    [AvaloniaTest]
+    public void ModRowSeparatesSelectionFromEnabledState()
+    {
+        var model = new ModModel();
+        var view = new ModlistCheckbox { DataContext = model };
+
+        var selection = view.FindControl<CheckBox>("ModSelectionCheckBox");
+        var enabled = view.FindControl<ToggleSwitch>("ModEnabledToggle");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(selection, Is.Not.Null);
+            Assert.That(enabled, Is.Not.Null);
+            Assert.That(selection?.DataContext, Is.SameAs(model));
+            Assert.That(enabled?.DataContext, Is.SameAs(model));
+        });
     }
 }

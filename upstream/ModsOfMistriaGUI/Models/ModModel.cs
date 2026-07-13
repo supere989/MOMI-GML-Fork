@@ -12,6 +12,8 @@ public partial class ModModel : ObservableObject
     
     private bool _enabledBacking;
 
+    [ObservableProperty] private bool _isSelected;
+
     [ObservableProperty] private int _position;
 
     // Set by UpdateChecker after startup — true when a newer release is available

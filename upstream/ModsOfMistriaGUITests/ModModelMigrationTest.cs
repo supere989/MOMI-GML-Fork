@@ -36,4 +36,29 @@ public class ModModelMigrationTest
 
         Assert.That(model.IsLegacySchema, Is.EqualTo(expected));
     }
+
+    [Test]
+    public void SelectionDoesNotChangeEnabledState()
+    {
+        File.WriteAllText(Path.Combine(_temporaryDirectory, "manifest.json"), """
+            {
+              "name": "Fixture",
+              "author": "Tests",
+              "version": "1.0.0",
+              "minInstallerVersion": "0.90.0",
+              "manifestVersion": 2,
+              "deployments": ["json"]
+            }
+            """);
+        var model = new ModModel(FolderMod.FromManifest(_temporaryDirectory));
+        var enabledBeforeSelection = model.Enabled;
+
+        model.IsSelected = true;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(model.IsSelected, Is.True);
+            Assert.That(model.Enabled, Is.EqualTo(enabledBeforeSelection));
+        });
+    }
 }
