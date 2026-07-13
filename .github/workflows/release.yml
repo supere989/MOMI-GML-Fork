@@ -118,11 +118,11 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" "${assets[@]}" \
               --repo "$GITHUB_REPOSITORY" --clobber
           else
-            license_notice="This is an unofficial modified version of Mods of Mistria Installer, distributed under GNU GPLv3.
-
-License: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/LICENCE.txt
-Corresponding source: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME
-Upstream project: https://github.com/Garethp/Mods-of-Mistria-Installer"
+            printf -v license_notice \
+              'This is an unofficial modified version of Mods of Mistria Installer, distributed under GNU GPLv3.\n\nLicense: %s/%s/blob/%s/LICENCE.txt\nCorresponding source: %s/%s/tree/%s\nUpstream project: %s' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" \
+              "https://github.com/Garethp/Mods-of-Mistria-Installer"
             gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
               --repo "$GITHUB_REPOSITORY" \
               --verify-tag \
