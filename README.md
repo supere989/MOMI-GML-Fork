@@ -130,9 +130,16 @@ pre-0.12 engine mods and undeclared raw GML require manual conversion.
 The stable GML Edition release line starts at `1.0.x`; schema-2 support first appeared in `0.91.0`, so that minimum version prevents
 official MOMI 0.12.x from accepting a patch-only mod it cannot install.
 
-## Publishing notes
+## License and source
 
-This fork remains licensed under the upstream GNU GPL license. Keep the upstream
-copyright/license, publish the corresponding modified source with binary releases,
-and clearly label releases as an unofficial fork. See `UPSTREAM.md` and the bundled
-`upstream/LICENCE.txt`.
+MOMI - GML Edition is an unofficial modified version of
+[Mods of Mistria Installer](https://github.com/Garethp/Mods-of-Mistria-Installer)
+and is distributed under the upstream GNU General Public License, version 3.
+See [LICENCE.txt](LICENCE.txt) for the verbatim license,
+[LICENSE_POLICY.md](LICENSE_POLICY.md) for the repository's compliance rules, and
+[UPSTREAM.md](UPSTREAM.md) for the exact upstream base and modification provenance.
+
+Every binary release is built from a public version tag. The matching tagged tree
+and GitHub source archives provide the corresponding modified source at no charge.
+Releases must retain upstream notices, identify this edition as modified, and link
+directly to both the license and tagged source.
