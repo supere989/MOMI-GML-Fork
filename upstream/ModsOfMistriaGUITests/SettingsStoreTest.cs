@@ -26,6 +26,8 @@ public class SettingsStoreTest
     {
         var settings = new Settings("C:/Games/Fields of Mistria", "C:/Users/test/mistria-mods");
         settings.ConfigLocation = "C:/Users/test/AppData/Local/FieldsOfMistria/beta";
+        settings.ModDiscoveryEnabled = true;
+        settings.ModDiscoveryPromptShown = true;
 
         Assert.That(SettingsStore.TrySave(settings, _settingsPath), Is.True);
 
@@ -33,6 +35,8 @@ public class SettingsStoreTest
         Assert.That(loaded.MistriaLocation, Is.EqualTo(settings.MistriaLocation));
         Assert.That(loaded.ModsLocation, Is.EqualTo(settings.ModsLocation));
         Assert.That(loaded.ConfigLocation, Is.EqualTo(settings.ConfigLocation));
+        Assert.That(loaded.ModDiscoveryEnabled, Is.True);
+        Assert.That(loaded.ModDiscoveryPromptShown, Is.True);
     }
 
     [Test]
@@ -46,5 +50,36 @@ public class SettingsStoreTest
         Assert.That(loaded.MistriaLocation, Is.Empty);
         Assert.That(loaded.ModsLocation, Is.Empty);
         Assert.That(loaded.ConfigLocation, Is.Empty);
+        Assert.That(loaded.ModDiscoveryEnabled, Is.False);
+        Assert.That(loaded.ModDiscoveryPromptShown, Is.False);
+    }
+
+    [Test]
+    public void NewSettingsOfferDetectionWithoutEnablingIt()
+    {
+        var settings = new Settings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(settings.ModDiscoveryEnabled, Is.False);
+            Assert.That(settings.ModDiscoveryPromptShown, Is.False);
+            Assert.That(ModDiscoveryConsent.ShouldPrompt(settings), Is.True);
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void RecordsDetectionConsentChoice(bool enabled)
+    {
+        var settings = new Settings();
+
+        ModDiscoveryConsent.RecordChoice(settings, enabled);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(settings.ModDiscoveryEnabled, Is.EqualTo(enabled));
+            Assert.That(settings.ModDiscoveryPromptShown, Is.True);
+            Assert.That(ModDiscoveryConsent.ShouldPrompt(settings), Is.False);
+        });
     }
 }

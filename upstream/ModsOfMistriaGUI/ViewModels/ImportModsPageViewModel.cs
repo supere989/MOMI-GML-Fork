@@ -22,10 +22,20 @@ public partial class ImportModsPageViewModel : PageViewBase
         _settings = settings;
         _modlistPage = modlistPage;
         _showModlist = showModlist;
-        _settings.PropertyChanged += (_, _) =>
+        _settings.PropertyChanged += (_, args) =>
         {
-            OnPropertyChanged(nameof(ModsLocation));
-            OnPropertyChanged(nameof(CanImport));
+            if (args.PropertyName is nameof(Settings.MistriaLocation) or nameof(Settings.ModsLocation))
+            {
+                OnPropertyChanged(nameof(ModsLocation));
+                OnPropertyChanged(nameof(CanImport));
+            }
+
+            if (args.PropertyName == nameof(Settings.ModDiscoveryEnabled))
+            {
+                OnPropertyChanged(nameof(ModDiscoveryEnabled));
+                OnPropertyChanged(nameof(DetectionEmptyText));
+                DetectAvailableModsCommand.NotifyCanExecuteChanged();
+            }
         };
         _modlistPage.PropertyChanged += (_, args) =>
         {
@@ -44,6 +54,31 @@ public partial class ImportModsPageViewModel : PageViewBase
 
     public bool CanImport => _settings.ValidMistriaLocation() && _settings.ValidModsLocation();
 
+    public bool ModDiscoveryEnabled
+    {
+        get => _settings.ModDiscoveryEnabled;
+        set
+        {
+            if (_settings.ModDiscoveryEnabled == value) return;
+            _settings.ModDiscoveryEnabled = value;
+            _settings.ModDiscoveryPromptShown = true;
+
+            if (value)
+            {
+                Status = "Local mod detection enabled. Select Scan Now to look for packages.";
+            }
+            else
+            {
+                DetectedPackages.Clear();
+                Status = "Local mod detection is off. Browse ZIPs remains available.";
+            }
+        }
+    }
+
+    public string DetectionEmptyText => ModDiscoveryEnabled
+        ? "No available mod packages detected."
+        : "Local mod detection is off.";
+
     [ObservableProperty] private string _status = "Select one or more MOMI-compatible ZIP packages.";
 
     [ObservableProperty] private string _error = "";
@@ -54,7 +89,15 @@ public partial class ImportModsPageViewModel : PageViewBase
 
     public async Task DetectAvailableModsAsync()
     {
-        if (IsDetecting) return;
+        if (IsDetecting || !ModDiscoveryEnabled)
+        {
+            if (!ModDiscoveryEnabled)
+            {
+                DetectedPackages.Clear();
+                Status = "Local mod detection is off. Browse ZIPs remains available.";
+            }
+            return;
+        }
 
         IsDetecting = true;
         Error = "";
@@ -91,7 +134,12 @@ public partial class ImportModsPageViewModel : PageViewBase
         }
     }
 
-    [RelayCommand]
+    private bool CanDetectAvailableMods() => ModDiscoveryEnabled && !IsDetecting;
+
+    partial void OnIsDetectingChanged(bool value) =>
+        DetectAvailableModsCommand.NotifyCanExecuteChanged();
+
+    [RelayCommand(CanExecute = nameof(CanDetectAvailableMods))]
     private Task DetectAvailableMods() => DetectAvailableModsAsync();
 
     [RelayCommand]

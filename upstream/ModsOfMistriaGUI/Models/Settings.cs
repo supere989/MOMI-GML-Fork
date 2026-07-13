@@ -19,6 +19,10 @@ public partial class Settings: ObservableObject
     [ObservableProperty] private string _modsLocation = "";
 
     [ObservableProperty] private string _configLocation = "";
+
+    [ObservableProperty] private bool _modDiscoveryEnabled;
+
+    [ObservableProperty] private bool _modDiscoveryPromptShown;
     
     public bool ValidMistriaLocation() => !string.IsNullOrEmpty(MistriaLocation) && 
                                           Directory.Exists(MistriaLocation) && (File.Exists(Path.Combine(MistriaLocation, "assets.zip")) || Directory.Exists(Path.Combine(MistriaLocation, "assets")));
