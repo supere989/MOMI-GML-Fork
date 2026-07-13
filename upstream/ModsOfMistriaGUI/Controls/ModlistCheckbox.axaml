@@ -6,23 +6,37 @@
              xmlns:lang="clr-namespace:Garethp.ModsOfMistriaInstallerLib.Lang;assembly=ModsOfMistriaInstallerLib"
              xmlns:models="using:Garethp.ModsOfMistriaGUI.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="Garethp.ModsOfMistriaGUI.Controls.ModlistCheckbox">
+             x:Class="Garethp.ModsOfMistriaGUI.Controls.ModlistCheckbox"
+             x:DataType="models:ModModel">
     <Design.DataContext>
         <models:ModModel />
     </Design.DataContext>
-    <WrapPanel>
-        <WrapPanel IsVisible="{Binding IsValid}">
-            <CheckBox IsEnabled="{Binding !InError}"
-                      IsChecked="{Binding Enabled}">
-                <TextBlock Text="{Binding Full}" />
-            </CheckBox>
-        </WrapPanel>
 
-        <Expander IsVisible="{Binding !IsValid}" Foreground="Black">
+    <Grid ColumnDefinitions="Auto,Auto,*" VerticalAlignment="Center">
+        <CheckBox x:Name="ModSelectionCheckBox"
+                  IsChecked="{Binding IsSelected}"
+                  VerticalAlignment="Center"
+                  ToolTip.Tip="Select this mod for a bulk action" />
+
+        <ToggleSwitch x:Name="ModEnabledToggle"
+                      Grid.Column="1"
+                      Margin="8 0"
+                      IsEnabled="{Binding !InError}"
+                      IsChecked="{Binding Enabled}"
+                      OnContent="Enabled"
+                      OffContent="Disabled"
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="Enable or disable this mod in the active profile" />
+
+        <TextBlock Grid.Column="2"
+                   IsVisible="{Binding IsValid}"
+                   Text="{Binding Full}"
+                   VerticalAlignment="Center" />
+
+        <Expander Grid.Column="2" IsVisible="{Binding !IsValid}" Foreground="Black">
             <Expander.Styles>
                 <Style Selector="Expander ToggleButton">
-                    <Style
-                        Selector="^:pointerover /template/ Border#ToggleButtonBackground">
+                    <Style Selector="^:pointerover /template/ Border#ToggleButtonBackground">
                         <Setter Property="BorderBrush" Value="Transparent" />
                     </Style>
                     <Setter Property="BorderBrush" Value="Transparent" />
@@ -30,7 +44,6 @@
                     <Setter Property="Padding" Value="0" />
                     <Setter Property="Margin" Value="0" />
                 </Style>
-
                 <Style Selector="Expander">
                     <Setter Property="BorderBrush" Value="Transparent" />
                     <Setter Property="Background" Value="LightGray" />
@@ -38,40 +51,30 @@
             </Expander.Styles>
             <Expander.Header>
                 <WrapPanel>
-                    <CheckBox IsEnabled="{Binding !InError}"
-                              IsChecked="{Binding Enabled}">
-                        <TextBlock Text="{Binding Full}" />
-                    </CheckBox>
-
-                    <Image Height="16" Margin="5 0 0 0"
-                           IsVisible="{Binding InWarning}">
+                    <TextBlock Text="{Binding Full}" VerticalAlignment="Center" />
+                    <Image Height="16" Margin="5 0 0 0" IsVisible="{Binding InWarning}">
                         <ToolTip.Tip>
                             <TextBlock Text="{x:Static lang:Resources.GUIModHasWarnings}" />
                         </ToolTip.Tip>
                         <Image.Source>
-                            <i:IconImage Value="fa-exclamation-triangle"
-                                         Brush="Orange" />
+                            <i:IconImage Value="fa-exclamation-triangle" Brush="Orange" />
                         </Image.Source>
                     </Image>
-
-                    <Image Height="16" Margin="5 0 0 0"
-                           IsVisible="{Binding InError}">
+                    <Image Height="16" Margin="5 0 0 0" IsVisible="{Binding InError}">
                         <ToolTip.Tip>
-                            <TextBlock Text="{x:Static lang:Resources.GUIModHasErrors}"></TextBlock>
+                            <TextBlock Text="{x:Static lang:Resources.GUIModHasErrors}" />
                         </ToolTip.Tip>
                         <Image.Source>
-                            <i:IconImage Value="fa-exclamation-triangle"
-                                         Brush="OrangeRed" />
+                            <i:IconImage Value="fa-exclamation-triangle" Brush="OrangeRed" />
                         </Image.Source>
                     </Image>
                 </WrapPanel>
             </Expander.Header>
-
             <StackPanel>
                 <SelectableTextBlock TextWrapping="WrapWithOverflow" IsVisible="{Binding InError}"
                                      Text="{Binding Errors}" />
                 <SelectableTextBlock IsVisible="{Binding InWarning}" Text="{Binding Warnings}" />
             </StackPanel>
         </Expander>
-    </WrapPanel>
+    </Grid>
 </UserControl>

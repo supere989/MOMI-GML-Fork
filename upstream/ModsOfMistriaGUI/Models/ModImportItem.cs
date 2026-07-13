@@ -14,4 +14,6 @@ public partial class ModImportItem(ModImportPackage package) : ObservableObject
     public string FileName => Package.FileName;
 
     public string SourcePath => Package.SourcePath;
+
+    public string SourceLocation => Path.GetDirectoryName(Package.SourcePath) ?? Package.SourcePath;
 }

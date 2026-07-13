@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0-gml
+
+- Added bounded discovery of MOMI-compatible ZIP packages in common download,
+  desktop, documents, and game locations.
+- Added a Detected Available list whose selected packages install through the
+  existing validated Import Mod and active-profile deployment workflow.
+- Changed managed-mod checkboxes to selection controls and added explicit
+  Enabled/Disabled toggle switches for active-profile state.
+- Added bulk Select All, Clear Selection, Enable Selected, and Disable Selected actions.
+
 ## 1.1.2-gml
 
 - Published Linux as a self-contained executable so launching a downloaded file

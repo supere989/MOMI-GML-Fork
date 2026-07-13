@@ -24,6 +24,12 @@
                     </MenuItem.Header>
                     <MenuItem Header="{x:Static lang:Resources.GUIReloadModlist}" Command="{Binding ReloadModlistCommand}" />
                     <MenuItem Header="{x:Static lang:Resources.GUISaveLogFile}" Command="{Binding SaveLogFileCommand}" />
+                    <Separator />
+                    <MenuItem Header="Select All" Command="{Binding SelectAllModsCommand}" />
+                    <MenuItem Header="Clear Selection" Command="{Binding ClearModSelectionCommand}" />
+                    <MenuItem Header="Enable Selected" Command="{Binding EnableSelectedModsCommand}" />
+                    <MenuItem Header="Disable Selected" Command="{Binding DisableSelectedModsCommand}" />
+                    <Separator />
                     <MenuItem Header="{x:Static lang:Resources.GUIEnableAllMods}" Command="{Binding EnableAllModsCommand}" />
                     <MenuItem Header="{x:Static lang:Resources.GUIDisableAllMods}" Command="{Binding DisableAllModsCommand}" />
                 </MenuItem>
@@ -119,7 +125,7 @@
                                            HorizontalAlignment="Right"
                                            Margin="0 0 6 0"
                                            Foreground="Gray" />
-                                <!-- Mod checkbox + warnings -->
+                                <!-- Mod selection, enabled state, and warnings -->
                                 <controls:ModlistCheckbox DataContext="{Binding}" />
                                 <!-- Update available badge -->
                                 <Button IsVisible="{Binding UpdateAvailable}"

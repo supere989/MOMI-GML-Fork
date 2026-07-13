@@ -5,18 +5,18 @@
              xmlns:vm="using:Garethp.ModsOfMistriaGUI.ViewModels"
              xmlns:models="using:Garethp.ModsOfMistriaGUI.Models"
              mc:Ignorable="d"
-             d:DesignWidth="760"
-             d:DesignHeight="520"
+             d:DesignWidth="800"
+             d:DesignHeight="680"
              x:Class="Garethp.ModsOfMistriaGUI.Views.ImportModsPageView"
              x:DataType="vm:ImportModsPageViewModel">
-    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,*,Auto" RowSpacing="10">
         <StackPanel>
-            <TextBlock Text="Import Mod Packages" FontSize="24" FontWeight="SemiBold" />
+            <TextBlock Text="Install Mod Packages" FontSize="24" FontWeight="SemiBold" />
             <TextBlock Margin="0 4 0 0"
-                       Text="Choose MOMI-compatible ZIP files, add them to the active profile, and deploy that profile to the game." />
+                       Text="Select detected or manually chosen MOMI-compatible ZIPs, then install them into the active profile." />
         </StackPanel>
 
-        <Border Grid.Row="1" Padding="12" CornerRadius="6" Background="#16000000">
+        <Border Grid.Row="1" Padding="10" CornerRadius="6" Background="#16000000">
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
                 <TextBlock Text="Active profile:" FontWeight="SemiBold" Margin="0 0 8 4" />
                 <TextBlock Grid.Column="1" Text="{Binding CurrentProfile}" />
@@ -26,24 +26,63 @@
             </Grid>
         </Border>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
-            <Button x:Name="BrowseModZipsButton" Content="Browse ZIPs…" Command="{Binding BrowseZipFilesCommand}" />
-            <Button Content="Clear" Command="{Binding ClearPackagesCommand}" />
-        </StackPanel>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+            <StackPanel>
+                <TextBlock Text="Detected Available" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock Text="MOMI packages found in Downloads, Desktop, Documents, or the game folder."
+                           Foreground="Gray" FontSize="12" />
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="DetectAvailableModsButton"
+                    Content="Scan Again" Command="{Binding DetectAvailableModsCommand}"
+                    IsEnabled="{Binding !IsDetecting}" />
+        </Grid>
 
         <Border Grid.Row="3" BorderBrush="#40000000" BorderThickness="1" CornerRadius="6" Padding="8">
             <Grid>
+                <TextBlock IsVisible="{Binding !DetectedPackages.Count}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Text="No available mod packages detected." Foreground="Gray" />
+                <ListBox ItemsSource="{Binding DetectedPackages}" Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:ModImportItem">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0 4">
+                                <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
+                                          ToolTip.Tip="Select this package for installation" />
+                                <StackPanel Grid.Column="1" Margin="10 0">
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding SourceLocation}" Foreground="Gray" FontSize="12"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SourcePath}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Text="Manually Selected" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" x:Name="BrowseModZipsButton" Margin="8 0 0 0"
+                    Content="Browse ZIPs…" Command="{Binding BrowseZipFilesCommand}" />
+            <Button Grid.Column="2" Margin="8 0 0 0" Content="Clear"
+                    Command="{Binding ClearPackagesCommand}" />
+        </Grid>
+
+        <Border Grid.Row="5" BorderBrush="#40000000" BorderThickness="1" CornerRadius="6" Padding="8">
+            <Grid>
                 <TextBlock IsVisible="{Binding !Packages.Count}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Text="No packages selected." Foreground="Gray" />
+                           Text="No packages manually selected." Foreground="Gray" />
                 <ListBox ItemsSource="{Binding Packages}" Background="Transparent" BorderThickness="0">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="models:ModImportItem">
                             <Grid ColumnDefinitions="Auto,*,Auto" Margin="0 4">
-                                <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+                                <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
+                                          ToolTip.Tip="Select this package for installation" />
                                 <StackPanel Grid.Column="1" Margin="10 0">
                                     <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding FileName}" Foreground="Gray" FontSize="12" />
+                                    <TextBlock Text="{Binding SourcePath}" Foreground="Gray" FontSize="12"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SourcePath}" />
                                 </StackPanel>
                                 <Button Grid.Column="2" Content="Remove"
                                         Command="{Binding $parent[ListBox].DataContext.RemovePackageCommand}"
@@ -55,10 +94,10 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="4" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <Grid Grid.Row="6" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
             <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Grid.RowSpan="2" x:Name="DeploySelectedModsButton"
-                    Content="Import &amp; Deploy" Command="{Binding DeploySelectedCommand}"
+            <Button Grid.Column="1" Grid.RowSpan="2" x:Name="InstallSelectedModsButton"
+                    Content="Install Selected" Command="{Binding InstallSelectedCommand}"
                     IsEnabled="{Binding !IsDeploying}" Padding="18 8" />
             <SelectableTextBlock Grid.Row="1" Text="{Binding Error}" Foreground="#d32f2f"
                                  IsVisible="{Binding Error.Length}" Margin="0 4 12 0" />

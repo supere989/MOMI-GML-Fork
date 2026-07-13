@@ -35,11 +35,18 @@ The applications are deliberately named `MOMI-GML-Edition` and
 `MOMI-GML-Edition-cli` (with `.exe` on Windows), and the GUI title says
 **Experimental**, so they are visibly distinct from official MOMI.
 
-Use the GUI's **Import Mods** pane to select one or more compatible ZIP packages.
-**Import & Deploy** copies the selected packages into the configured mods folder,
-enables them in the active profile, refreshes **Manage Mods**, and installs the
-complete enabled profile into the configured game archive. Existing packages are
-never silently overwritten; remove the managed copy before importing a replacement.
+Use the GUI's **Import Mods** pane to install compatible ZIP packages. MOMI scans
+Downloads, Desktop, Documents, and the configured game folder and lists validated,
+unmanaged packages under **Detected Available**; **Browse ZIPs** remains available
+for other locations. **Install Selected** copies checked packages into the configured
+mods folder, enables them in the active profile, refreshes **Manage Mods**, and
+installs the complete enabled profile into the configured game archive. Existing
+packages are never silently overwritten; remove the managed copy before importing
+a replacement.
+
+In **Manage Mods**, a checkbox selects a mod for bulk actions. The labeled
+**Enabled/Disabled** switch controls whether that mod is active in the current
+profile. Selection alone never changes or deploys profile state.
 
 Building requires the .NET 8 SDK. Linux and macOS packages are self-contained so
 downloaded applications do not depend on a globally discoverable .NET runtime.

@@ -36,6 +36,8 @@ public partial class ImportModsPageViewModel : PageViewBase
 
     public ObservableCollection<ModImportItem> Packages { get; } = [];
 
+    public ObservableCollection<ModImportItem> DetectedPackages { get; } = [];
+
     public string ModsLocation => _settings.ModsLocation;
 
     public string CurrentProfile => _modlistPage.CurrentProfile;
@@ -47,6 +49,50 @@ public partial class ImportModsPageViewModel : PageViewBase
     [ObservableProperty] private string _error = "";
 
     [ObservableProperty] private bool _isDeploying;
+
+    [ObservableProperty] private bool _isDetecting;
+
+    public async Task DetectAvailableModsAsync()
+    {
+        if (IsDetecting) return;
+
+        IsDetecting = true;
+        Error = "";
+        Status = "Looking for MOMI-compatible mod packages…";
+
+        try
+        {
+            var locations = ModDiscoveryService.GetCommonSearchLocations(_settings.MistriaLocation);
+            var result = await Task.Run(() => ModDiscoveryService.Discover(
+                locations,
+                _settings.ModsLocation));
+            var manualIds = Packages.Select(item => item.Package.ModId)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                DetectedPackages.Clear();
+                foreach (var package in result.Packages.Where(package => !manualIds.Contains(package.ModId)))
+                    DetectedPackages.Add(new ModImportItem(package));
+
+                Status = DetectedPackages.Count == 0
+                    ? $"No available mods detected in {result.LocationsScanned} common location{(result.LocationsScanned == 1 ? "" : "s")}."
+                    : $"Detected {DetectedPackages.Count} available mod{(DetectedPackages.Count == 1 ? "" : "s")} in common locations.";
+            });
+        }
+        catch (Exception exception)
+        {
+            Error = exception.Message;
+            Status = "Mod detection was not completed.";
+        }
+        finally
+        {
+            IsDetecting = false;
+        }
+    }
+
+    [RelayCommand]
+    private Task DetectAvailableMods() => DetectAvailableModsAsync();
 
     [RelayCommand]
     private async Task BrowseZipFiles()
@@ -73,11 +119,16 @@ public partial class ImportModsPageViewModel : PageViewBase
         {
             var path = file.TryGetLocalPath();
             if (path is null) continue;
-            if (Packages.Any(item => PathsEqual(item.SourcePath, path))) continue;
+            if (Packages.Any(item => PathsEqual(item.SourcePath, path)) ||
+                DetectedPackages.Any(item => PathsEqual(item.SourcePath, path))) continue;
 
             try
             {
                 var package = await Task.Run(() => ModImportService.InspectZip(path));
+                foreach (var detected in DetectedPackages
+                             .Where(item => item.Package.ModId.Equals(package.ModId, StringComparison.OrdinalIgnoreCase))
+                             .ToList())
+                    DetectedPackages.Remove(detected);
                 Packages.Add(new ModImportItem(package));
                 added++;
             }
@@ -112,7 +163,7 @@ public partial class ImportModsPageViewModel : PageViewBase
     }
 
     [RelayCommand]
-    private async Task DeploySelected()
+    private async Task InstallSelected()
     {
         if (IsDeploying) return;
         if (!CanImport)
@@ -121,10 +172,14 @@ public partial class ImportModsPageViewModel : PageViewBase
             return;
         }
 
-        var selected = Packages.Where(item => item.IsSelected).ToList();
+        var selected = DetectedPackages.Concat(Packages)
+            .Where(item => item.IsSelected)
+            .GroupBy(item => item.Package.ModId, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToList();
         if (selected.Count == 0)
         {
-            Error = "Select at least one package to deploy.";
+            Error = "Select at least one package to install.";
             return;
         }
 
@@ -142,6 +197,7 @@ public partial class ImportModsPageViewModel : PageViewBase
             {
                 _modlistPage.EnableImportedModsAndDeploy(imported.Select(package => package.ModId));
                 Packages.Clear();
+                DetectedPackages.Clear();
                 Status = $"Imported {imported.Count} package{(imported.Count == 1 ? "" : "s")}. Deployment started.";
                 _showModlist();
             });
